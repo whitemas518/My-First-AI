@@ -90,7 +90,7 @@
       st.seen = runs.length; MFA.renderHistory(el, id, runs, cols);
     });
     $('.share-btn', el).onclick = () => MFA.share(id, runs, cols);
-    if (isNew) { MFA.persist(); MFA.checkStuck(id, runs); }
+    if (isNew) { MFA.persist(); checkHandoff(id, runs); MFA.checkStuck(id, runs); }
   };
 
   // ---------- share a readable summary ----------
@@ -145,7 +145,9 @@
   MFA.tour = function (id) {
     let i = 0; let hi = null;
     let box = $('#tour'); if (!box) { box = document.createElement('div'); box.id = 'tour'; document.body.appendChild(box); }
-    const end = () => { if (hi) hi.classList.remove('tour-hi'); box.className = ''; box.innerHTML = ''; MFA.ls.set('mfa.tour.' + id, '1'); };
+    const end = (quiet) => { if (hi) hi.classList.remove('tour-hi'); box.className = ''; box.innerHTML = ''; MFA.ls.set('mfa.tour.' + id, '1');
+      if (quiet === true) return; MFA.toast(tr('隨時可以點上方的「🧭 操作導覽」再看一次', 'You can replay this anytime with “🧭 Guided tour” at the top'));
+      const b = $('#hd-tour'); if (b) { b.classList.remove('flash-target'); void b.offsetWidth; b.classList.add('flash-target'); } };
     const step = () => {
       if (hi) hi.classList.remove('tour-hi');
       while (i < TOUR.length && !tourTarget(TOUR[i], id)) i++;
@@ -157,7 +159,7 @@
         <div class="btns" style="margin:0"><button class="btn go sm" id="tour-n">${i === TOUR.length - 1 ? tr('開始動手！', 'Let me try!') : tr('下一步 →', 'Next →')}</button><button class="btn sm" id="tour-s">${tr('略過導覽', 'Skip')}</button><button class="btn sm dark" id="tour-d">🎬 ${tr('看示範', 'Watch a demo')}</button></div></div>`;
       $('#tour-n').onclick = () => { i++; step(); };
       $('#tour-s').onclick = end;
-      $('#tour-d').onclick = () => { end(); MFA.demo(id); };
+      $('#tour-d').onclick = () => { end(true); MFA.demo(id); };
     };
     step();
   };
@@ -168,7 +170,7 @@
       feat: { pre: [['select', 'fr-fx', 'size'], ['select', 'fr-fy', 'elong']], ctl: ['select2'], v: [['color', 'weight'], ['size', 'elong']] } },
     cluster: { k: { ctl: ['slider', 'cl-k'], v: [2, 6] }, init: { ctl: ['seg', 'cl-init'], v: ['random', 'k-means++'] }, spread: { ctl: ['slider', 'cl-sp'], v: [0.6, 2] },
       std: { pre: [['select', 'cl-fx', 'dining'], ['select', 'cl-fy', 'visits']], ctl: ['seg', 'cl-std'], v: ['off', 'on'] } },
-    road: { ep: { ctl: ['slider', 'rd-ep'], v: [30, 400] }, gamma: { ctl: ['slider', 'rd-g'], v: [0.2, 0.95] }, eps: { ctl: ['slider', 'rd-e'], v: [0, 0.2] } },
+    road: { ep: { ctl: ['slider', 'rd-ep'], v: [10, 400] }, gamma: { ctl: ['slider', 'rd-g'], v: [0.2, 0.95] }, eps: { ctl: ['slider', 'rd-e'], v: [0, 0.2] } },
     umbrella: { hid: { pre: [['seg', 'um-who', 'mei']], ctl: ['seg', 'um-hid'], v: [0, 3] }, lr: { ctl: ['slider', 'um-lr'], v: [0.05, 2] }, ep: { ctl: ['slider', 'um-ep'], v: [30, 600] } },
     mlp: { model: { pre: [['seg', 'mp-set', 'ripe']], once: true }, neurons: { ctl: ['slider', 'mp-neu'], v: [2, 16] } },
     ae: { bn: { ctl: ['seg', 'ae-bn'], v: [1, 3] }, ep: { ctl: ['slider', 'ae-ep'], v: [20, 400] } },
@@ -193,6 +195,38 @@
     for (let t = 0; t < 600; t++) { await wait(100); if ((MFA.store[id].runs || []).length > before) break; if (MFA.current !== MFA.labs[id]) throw new Error('left'); }
     await wait(500);
   }
+  // after a demo: hand the controls to the learner
+  function ctlEl(d) {
+    const k = d.ctl ? d.ctl[0] : null, i = d.ctl ? d.ctl[1] : null;
+    if (k === 'select2') return $('#fr-fx');
+    if (k === 'slider' || k === 'select') return $('#' + i);
+    if (k === 'seg') return $(`[data-seg="${i}"]`);
+    const p = (d.pre || [])[0]; if (p) return p[0] === 'seg' ? $(`[data-seg="${p[1]}"]`) : $('#' + p[1]);
+    return null;
+  }
+  function pointAt(el) {
+    if (!el) return; const box = el.closest('.ctl') || el; const card = box.closest('.card'); if (card) card.classList.remove('collapsed');
+    $$('.try-here').forEach(x => x.classList.remove('try-here'));
+    box.classList.add('try-here'); box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const off = () => box.classList.remove('try-here'); box.addEventListener('input', off, { once: true }); box.addEventListener('click', off, { once: true });
+  }
+  function handoff(id, q, d) {
+    const vn = esc(L(q.varName)); const s = MFA.store[id];
+    s._handoff = { var: q.var, runs: s.runs.length };
+    banner(`✋ <b>${tr('換你動手！', 'Your turn!')}</b> ${tr(`把「${vn}」改成和示範不同的值，其他不動，再按訓練。`, `Set “${vn}” to a value the demo did not use, keep the rest, and train.`)}
+      <button class="btn sm go" id="demo-go">👉 ${tr(`帶我去改「${vn}」`, `Show me “${vn}”`)}</button><button class="btn sm" id="demo-stop">${tr('關閉', 'Close')}</button>`);
+    $('#demo-go').onclick = () => { banner(''); pointAt(ctlEl(d)); };
+    $('#demo-stop').onclick = () => banner('');
+  }
+  function checkHandoff(id, runs) {
+    const s = MFA.store[id]; const h = s && s._handoff; if (!h || runs.length <= h.runs) return;
+    const last = runs[runs.length - 1], prev = runs[runs.length - 2];
+    if (prev && String(last.params[h.var]) !== String(prev.params[h.var])) {
+      s._handoff = null; $$('.try-here').forEach(x => x.classList.remove('try-here'));
+      banner(`🎉 <b>${tr('你完成了自己的第一個實驗！', 'You ran your own experiment!')}</b> ${tr('看看「探究問題」卡片裡的解釋，或換一個探究問題繼續。', 'Read the explanation in the inquiry card, or pick another question.')} <button class="btn sm" id="demo-stop">${tr('好', 'OK')}</button>`);
+      $('#demo-stop').onclick = () => banner(''); setTimeout(() => { if ($('#demo-banner') && /🎉/.test($('#demo-banner').textContent)) banner(''); }, 9000);
+    }
+  }
   MFA.demo = async function (id) {
     const s = MFA.store[id]; if (!s || !s.inqObj) return;
     let qi = s.inq.qi; const specs = DEMO[id] || {};
@@ -213,8 +247,8 @@
         }
       }
       const vb = $(`#inq-${id} .verdict-box`); if (vb) flash(vb);
-      banner(`✅ <b>${tr('示範完成！', 'Demo finished!')}</b> ${tr('看看左邊的解釋和右邊的比較，接著換你自己試試其他設定。', 'Read the explanation and comparison, then try your own settings.')} <button class="btn sm" id="demo-stop">${tr('關閉', 'Close')}</button>`);
-      $('#demo-stop').onclick = () => banner('');
+      await wait(1200);
+      handoff(id, q, d);
     } catch (e) { banner(''); }
   };
 
@@ -251,27 +285,44 @@
       next: [['test', ['做「後測」，看看自己進步多少', 'Take the post-test to see how much you learned']], ['map', ['回到學習地圖檢查還缺哪些概念', 'Check the learning map for missing concepts']]],
       check: { q: ['在 ChatGPT 輸入提示詞時，模型的權重會改變嗎？', 'Do the model’s weights change when you type a prompt?'], o: [['會，每次都重新訓練', 'Yes, it retrains each time'], ['不會，這是推論', 'No — this is inference']], a: 1 } }
   };
+  function savedFlow(id) { const s = MFA.store[id]; if (s && s.flow) return s.flow.done || s.flow; return (saved[id] && saved[id].flow) || {}; }
+  function labStatus(id) { const p = MFA.progress[id] || {}; if (p.doneAt) return 'done'; const f = savedFlow(id); return (p.trains || p.openedAt || Object.keys(f).length > 1) ? 'doing' : 'todo'; }
+  MFA.labStatus = labStatus;
+  const STATUS_TXT = () => ({ done: '✅ ' + tr('已完成', 'done'), doing: '🟠 ' + tr('進行中', 'in progress'), todo: '⚪ ' + tr('還沒開始', 'not started') });
+  const stepsDone = id => { const f = savedFlow(id); return MFA.STEPS.filter(x => f[x[0]]).length; };
   function linkCard(id) {
     const k = MFA.LINKS[id]; if (!k) return '';
     const nm = x => x === 'test' ? tr('📝 前測／後測', '📝 Pre/post test') : x === 'map' ? tr('🗺️ 學習地圖', '🗺️ Learning map') : `${MFA.labs[x].icon} ${L(MFA.labs[x].title)}`;
     const prog = MFA.progress[id] || {}; const ans = (prog.check != null) ? prog.check : null;
     return `<div class="card tint1" id="link-card"><span class="sec-label">🔗 ${tr('這次學到的概念，之後會在哪裡出現', 'Where these ideas show up next')}</span>
       <div>${k.c.map(c => `<span class="chip">${esc(L(c))}</span>`).join('')}</div>
-      <ul>${k.next.map(([x, why]) => `<li><a href="#${x}">${esc(nm(x))}</a>：${esc(L(why))}</li>`).join('')}</ul>
+      <div class="next-cards">${k.next.map(([x, why]) => { const st = MFA.labs[x] ? labStatus(x) : null;
+        return `<a class="next-card ${MFA.labs[x] ? 'st' + MFA.labs[x].stage : ''}" href="#${x}"><span class="nc-t">${esc(nm(x))}</span><span class="nc-w">${esc(L(why))}</span>
+          <span class="nc-s">${st ? STATUS_TXT()[st] : ''} <b>→</b></span></a>`; }).join('')}</div>
       <div class="card" style="margin:8px 0 0"><b>✏️ ${tr('概念小檢查', 'Quick concept check')}</b>：${esc(L(k.check.q))}
         <div class="opts">${k.check.o.map((o, i) => `<label class="${ans === i ? 'on' : ''}"><input type="radio" name="chk-${id}" value="${i}" ${ans === i ? 'checked' : ''}> ${esc(L(o))}</label>`).join('')}</div>
         <div class="chk-res small">${ans == null ? '' : ans === k.check.a ? '✅ ' + tr('答對了！', 'Correct!') : '❌ ' + tr('再想想看，答案是：', 'Not quite — the answer is: ') + esc(L(k.check.o[k.check.a]))}</div></div></div>`;
   }
 
+  // keep the header's step counter in sync with the 6-step bar
+  const _paint = MFA.Flow.prototype.paint;
+  MFA.Flow.prototype.paint = function () {
+    _paint.apply(this, arguments);
+    const a = $('#hd-map'); const lab = MFA.labs[this.labId]; if (!a || !lab) return;
+    const sl = Object.values(MFA.labs).filter(l => l.stage === lab.stage); const pos = sl.indexOf(lab) + 1;
+    a.textContent = '🗺️ ' + tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`);
+  };
+
   // ---------- page enhancements applied after every lab render ----------
   MFA.enhance = function (main, lab) {
-    if (!lab) return;
+    if (!lab) return; MFA.ls.set('mfa.last', lab.id);
     const s = MFA.store[lab.id] || {};
     // lab header buttons
     const head = $('.labhead', main);
     if (head) {
       const bar = document.createElement('div'); bar.className = 'btns'; bar.style.marginTop = '10px';
-      bar.innerHTML = (s.inqObj ? `<button class="btn sm" id="hd-tour">🧭 ${tr('操作導覽', 'Guided tour')}</button><button class="btn sm dark" id="hd-demo">🎬 ${tr('一鍵示範', 'Run a demo')}</button>` : '') + `<a class="btn sm" href="#map" style="text-decoration:none">🗺️ ${tr('學習地圖', 'Learning map')}</a>`;
+      const sl = Object.values(MFA.labs).filter(l => l.stage === lab.stage); const pos = sl.indexOf(lab) + 1;
+      bar.innerHTML = `<a class="btn sm" href="#map" id="hd-map" style="text-decoration:none">🗺️ ${tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`)}</a>` + (s.inqObj ? `<button class="btn sm" id="hd-tour">🧭 ${tr('操作導覽', 'Guided tour')}</button><button class="btn sm dark" id="hd-demo">🎬 ${tr('一鍵示範', 'Run a demo')}</button>` : '');
       head.appendChild(bar);
       if (s.inqObj) { $('#hd-tour').onclick = () => MFA.tour(lab.id); $('#hd-demo').onclick = () => MFA.demo(lab.id); }
     }
@@ -309,19 +360,55 @@
   // ---------- learning map ----------
   MFA.pages.map = function (main) {
     const labs = Object.values(MFA.labs);
-    const status = l => { const p = MFA.progress[l.id] || {}; return p.doneAt ? 'done' : (p.trains || p.openedAt) ? 'doing' : 'todo'; };
-    const done = labs.filter(l => status(l) === 'done').length;
-    const nextLab = labs.find(l => status(l) !== 'done');
+    const done = labs.filter(l => labStatus(l.id) === 'done').length;
+    const last = MFA.ls.get('mfa.last');
+    const nextLab = labs.find(l => labStatus(l.id) === 'doing') || labs.find(l => labStatus(l.id) !== 'done');
     const icon = { done: '✅', doing: '🟠', todo: '⚪' };
     main.innerHTML = `<div class="card"><h1>🗺️ ${tr('學習地圖', 'Learning map')}</h1>
-      <p>${tr('四個階段一步步連起來。完成一個實驗的六步探究（看到「解釋」），它就會打勾，對應的概念也會亮起來。', 'The four stages build on each other. Finish a lab’s six inquiry steps (reach “Explain”) to tick it and light up its concepts.')}</p>
-      <div style="background:var(--line);border-radius:999px;height:14px;overflow:hidden"><div style="height:100%;width:${(done / labs.length * 100).toFixed(0)}%;background:var(--terra)"></div></div>
+      <p>${tr('四個階段一步步連起來。完成一個實驗的六步探究（看到「解釋」），它就會打勾，對應的概念也會亮起來。點任何一個實驗就能直接前往。', 'The four stages build on each other. Finish a lab’s six inquiry steps (reach “Explain”) to tick it and light up its concepts. Tap any lab to go there.')}</p>
+      <div class="progbar" style="height:14px"><div style="width:${(done / labs.length * 100).toFixed(0)}%;background:var(--terra)"></div></div>
       <div class="small" style="margin-top:4px">${tr(`已完成 ${done} / ${labs.length} 個實驗`, `${done} of ${labs.length} labs completed`)}</div>
-      ${nextLab ? `<div class="btns"><a class="btn go" href="#${nextLab.id}" style="text-decoration:none">👉 ${tr('建議下一個', 'Suggested next')}：${nextLab.icon} ${esc(L(nextLab.title))}</a></div>` : `<div class="verdict ok">🎉 ${tr('全部完成！別忘了做後測。', 'All done! Don’t forget the post-test.')} <a href="#test">${tr('前往後測', 'Go to the post-test')}</a></div>`}</div>
+      ${nextLab ? `<div class="btns"><a class="btn go" href="#${nextLab.id}" style="text-decoration:none">👉 ${labStatus(nextLab.id) === 'doing' ? tr('繼續', 'Continue') : tr('建議下一個', 'Suggested next')}：${nextLab.icon} ${esc(L(nextLab.title))}</a></div>` : `<div class="verdict ok">🎉 ${tr('全部完成！別忘了做後測。', 'All done! Don’t forget the post-test.')} <a href="#test">${tr('前往後測', 'Go to the post-test')}</a></div>`}</div>
       <div class="grid g4">${[1, 2, 3, 4].map(st => `<div class="stage-card st${st}"><div class="num">0${st}</div><h3>${esc(L(MFA.STAGES[st].name))}</h3>
-        ${labs.filter(l => l.stage === st).map(l => { const k = MFA.LINKS[l.id] || { c: [] }; const ss = status(l); return `<div style="margin:8px 0"><a href="#${l.id}" style="text-decoration:none;color:var(--ink);font-weight:800">${icon[ss]} ${l.icon} ${esc(L(l.short))}</a>
-          <div>${k.c.map(c => `<span class="chip" style="${ss === 'done' ? 'background:var(--s3);color:#fff;border-color:var(--s3)' : 'opacity:.7'}">${esc(L(c))}</span>`).join('')}</div></div>`; }).join('')}</div>`).join('')}</div>
-      <div class="small">${tr('✅ 完成　🟠 進行中　⚪ 尚未開始。進度只存在這台裝置。', '✅ done　🟠 in progress　⚪ not started. Progress is stored on this device only.')}</div>`;
+        ${labs.filter(l => l.stage === st).map(l => { const k = MFA.LINKS[l.id] || { c: [] }; const ss = labStatus(l.id); const n = stepsDone(l.id);
+          return `<a class="map-lab ${l.id === last ? 'here' : ''}" href="#${l.id}" id="map-${l.id}">
+            <div class="ml-t">${icon[ss]} ${l.icon} ${esc(L(l.short))}${l.id === last ? ` <span class="pill">📍 ${tr('上次在這裡', 'last visited')}</span>` : ''}</div>
+            <div class="progbar" style="height:6px;margin:4px 0"><div style="width:${(n / 6 * 100).toFixed(0)}%"></div></div>
+            <div class="small">${tr(`探究步驟 ${n}/6`, `Inquiry steps ${n}/6`)}${MFA.progress[l.id] && MFA.progress[l.id].check != null ? ' · ✏️ ' + tr('已做小檢查', 'check done') : ''}</div>
+            <div class="chips" style="margin-top:4px">${k.c.map(c => `<span class="chip ${ss === 'done' ? 'on' : ''}">${esc(L(c))}</span>`).join('')}</div></a>`; }).join('')}</div>`).join('')}</div>
+      <div class="card" id="progress-code"><span class="sec-label">💾 ${tr('進度保存', 'Saving progress')}</span>
+        <p class="warn" style="font-weight:600">⚠ ${tr('你的進度與實驗紀錄只存在這台裝置的瀏覽器裡。換裝置、用無痕模式或清除瀏覽資料都會消失。', 'Your progress and runs are stored only in this device’s browser. Switching devices, private browsing or clearing browser data will lose them.')}</p>
+        <p class="small">${tr('想換裝置繼續？先在這裡「產生進度碼」並複製，到新裝置的學習地圖貼上即可。進度碼只包含學習進度和實驗設定，不含個人資料。', 'To continue on another device, create a progress code here, copy it, then paste it into the learning map on the new device. The code holds only progress and lab settings, no personal data.')}</p>
+        <div class="btns"><button class="btn go sm" id="pc-make">📤 ${tr('產生進度碼', 'Create progress code')}</button></div>
+        <textarea id="pc-text" class="mono" style="min-height:90px;font-size:.78rem" placeholder="${tr('在這裡貼上進度碼…', 'Paste a progress code here…')}"></textarea>
+        <div class="btns"><button class="btn sm" id="pc-copy">📋 ${tr('複製', 'Copy')}</button><button class="btn sm dark" id="pc-load">📥 ${tr('載入貼上的進度碼', 'Load pasted code')}</button></div>
+        <div class="small" id="pc-msg"></div></div>`;
+    const msg = t => { $('#pc-msg').innerHTML = t; };
+    $('#pc-make').onclick = async () => { try { $('#pc-text').value = await MFA.exportCode(); msg(tr(`✅ 已產生（${$('#pc-text').value.length} 個字元），按「複製」後貼到新裝置。`, `✅ Created (${$('#pc-text').value.length} characters). Copy it and paste it on the new device.`)); } catch (e) { msg('⚠ ' + esc(e.message)); } };
+    $('#pc-copy').onclick = async () => { const t = $('#pc-text'); if (!t.value) return; try { await navigator.clipboard.writeText(t.value); MFA.toast(tr('已複製', 'Copied')); } catch (e) { t.select(); msg(tr('請手動全選後複製。', 'Select all and copy manually.')); } };
+    $('#pc-load').onclick = async () => { try { await MFA.importCode($('#pc-text').value); MFA.toast(tr('進度已載入', 'Progress loaded')); MFA.render(); } catch (e) { msg('⚠ ' + tr('進度碼無法讀取，請確認有完整複製。', 'Could not read the code; make sure it was copied completely.')); } };
+    if (last && $('#map-' + last)) setTimeout(() => { const e = $('#map-' + last); if (e && location.hash === '#map') e.scrollIntoView({ block: 'center' }); }, 100);
+  };
+
+  // ---------- progress code (export / import) ----------
+  const b64 = { enc: u8 => { let s = ''; u8.forEach(c => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+    dec: t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return Uint8Array.from(atob(t), c => c.charCodeAt(0)); } };
+  async function pipe(u8, Stream) { const st = new Blob([u8]).stream().pipeThrough(new Stream('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
+  MFA.exportCode = async function () {
+    MFA.persist();
+    const state = {}; Object.keys(saved).forEach(id => { const v = saved[id]; state[id] = Object.assign({}, v, { runs: (v.runs || []).slice(-10).map(r => ({ id: r.id, params: r.params, metrics: r.metrics })) }); });
+    const u8 = new TextEncoder().encode(JSON.stringify({ v: 1, progress: MFA.progress, state }));
+    if (window.CompressionStream) { try { return 'MFA1Z' + b64.enc(await pipe(u8, CompressionStream)); } catch (e) { /* fall through */ } }
+    return 'MFA1P' + b64.enc(u8);
+  };
+  MFA.importCode = async function (code) {
+    code = String(code || '').replace(/\s+/g, ''); if (!/^MFA1[ZP]/.test(code)) throw new Error('bad code');
+    let u8 = b64.dec(code.slice(5)); if (code[4] === 'Z') u8 = await pipe(u8, DecompressionStream);
+    const data = JSON.parse(new TextDecoder().decode(u8)); if (!data || data.v !== 1) throw new Error('bad version');
+    MFA.progress = Object.assign({ _start: Date.now() }, data.progress || {}); MFA.saveProgress();
+    saved = data.state || {}; MFA.ls.set(SKEY, JSON.stringify(saved));
+    Object.keys(MFA.labs).forEach(k => { delete MFA.store[k]; delete MFA.store['_hist_' + k]; });
+    MFA.refreshNav();
   };
 
   // ---------- teacher / classroom guide ----------

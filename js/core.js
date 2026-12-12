@@ -211,9 +211,34 @@
         ${tr(`當「${vn}」從 <b>${fv(lo.params[q.var])}</b> 變成 <b>${fv(hi.params[q.var])}</b>，「${mn}」從 <b>${fm(lo.metrics[q.metric])}</b> 變成 <b>${fm(hi.metrics[q.metric])}</b>：${word}。`,
           `When “${vn}” went from <b>${fv(lo.params[q.var])}</b> to <b>${fv(hi.params[q.var])}</b>, “${mn}” went from <b>${fm(lo.metrics[q.metric])}</b> to <b>${fm(hi.metrics[q.metric])}</b>: it ${word}.`)}
         ${this.otherDiffs(lo, hi, q.var)}
-        <div class="small">${tr('隨機性會讓結果有些微差異；多做幾次更可靠。', 'Randomness causes small differences; repeating runs makes conclusions more reliable.')}</div>
+        ${this.explain(q, runs, a, lo, hi, d, tol, dir, ok, pred)}
         <details class="more" open><summary>${tr('為什麼？', 'Why?')}</summary>${MFA.L(q.why)}</details></div>`;
       this.flow.mark('explain');
+    }
+    // richer "Explain" step: size of the effect, trend over all comparable runs, what to try next
+    explain(q, runs, a, lo, hi, d, tol, dir, ok, pred) {
+      const vn = MFA.L(q.varName), mn = MFA.L(q.metricName);
+      const fv = q.fmtVar || (v => v), fm = q.fmtMetric || (v => MFA.fmt(v));
+      const base = Math.max(Math.abs(lo.metrics[q.metric]), Math.abs(hi.metrics[q.metric]), 1e-9);
+      const rel = Math.abs(d) / base;
+      const size = dir === 'same' ? tr('幾乎沒有影響', 'had almost no effect') : rel < 0.15 ? tr('影響不大', 'had a small effect') : rel < 0.4 ? tr('有明顯影響', 'had a clear effect') : tr('影響非常大', 'had a very large effect');
+      const relTxt = (dir === 'same' || lo.metrics[q.metric] * hi.metrics[q.metric] < 0) ? '' : tr(`（相對變化約 ${Math.round(rel * 100)}%）`, ` (about ${Math.round(rel * 100)}% relative change)`);
+      // trend: latest run for each value of the variable, among runs whose other settings match the latest run
+      const same = r => Object.keys(a.params).every(k => k === q.var || k[0] === '_' || String(r.params[k]) === String(a.params[k]));
+      const by = {}; runs.filter(same).forEach(r => { by[String(r.params[q.var])] = r; });
+      const pts = Object.values(by).sort((x, y) => +x.params[q.var] - +y.params[q.var]);
+      let trend = '';
+      if (pts.length >= 3) {
+        const ds = pts.slice(1).map((r, i) => r.metrics[q.metric] - pts[i].metrics[q.metric]).filter(x => Math.abs(x) > tol);
+        const mono = ds.length && (ds.every(x => x > 0) || ds.every(x => x < 0));
+        trend = `<div style="margin-top:6px">📈 <b>${tr('趨勢', 'Trend')}</b>：${pts.map(r => `${MFA.esc(fv(r.params[q.var]))} → <b>${fm(r.metrics[q.metric])}</b>`).join('｜')}<br>
+          ${mono ? tr('多個數值的方向一致，結論更可信。', 'The direction is consistent across several values, so the conclusion is more trustworthy.') : tr('方向不完全一致：可能有最佳值在中間，或是隨機性造成的波動。', 'The direction is not consistent: there may be a sweet spot in the middle, or it is random variation.')}</div>`;
+      } else trend = `<div style="margin-top:6px">🔁 ${tr(`想更確定？保持其他設定不變，再試第三個「${vn}」值，看看趨勢是否一致。`, `Want to be surer? Keep everything else fixed and try a third “${vn}” value to see if the trend holds.`)}</div>`;
+      const predWord = { up: tr('上升', 'go up'), down: tr('下降', 'go down'), same: tr('差不多不變', 'stay the same') }[pred];
+      const reflect = ok ? '' : `<div style="margin-top:6px">💭 ${tr(`你原本預測會「${predWord}」。對照下面的「為什麼？」，想想哪一步推理和實際結果不同。`, `You predicted it would ${predWord}. Compare with “Why?” below and find which step of your reasoning differed.`)}</div>`;
+      return `<div class="explain-box"><b>🧠 ${tr('解釋', 'Explanation')}</b>：${tr(`在這次實驗中，改變「${vn}」對「${mn}」${size}${relTxt}。`, `In this experiment, changing “${vn}” ${size} on “${mn}”${relTxt}.`)}
+        ${reflect}${trend}
+        <div class="small" style="margin-top:4px">${tr('隨機性會讓結果有些微差異；多做幾次更可靠。', 'Randomness causes small differences; repeating runs makes conclusions more reliable.')}</div></div>`;
     }
     otherDiffs(r1, r2, v) {
       const ks = Object.keys(r1.params).filter(k => k !== v && k[0] !== '_' && String(r1.params[k]) !== String(r2.params[k]));

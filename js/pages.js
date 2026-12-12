@@ -20,6 +20,7 @@
         <h2 style="margin-top:4px">My First AI｜${tr('從 AI 使用者到 AI 理解者', 'From AI user to AI understander')}</h2>
         <p>${tr('以生活情境、真實模型訓練與控制變因實驗，帶零基礎學習者理解 AI 的資料、模型、學習與推論機制，並連結到現代生成式 AI。不必寫程式，每個模型都在你的瀏覽器裡真的訓練。', 'Everyday scenarios, real model training and controlled experiments help complete beginners understand how AI uses data, models, learning and inference — and connect it to modern generative AI. No coding needed: every model really trains in your browser.')}</p>
         <div class="btns"><a class="btn go" href="#fruit" style="text-decoration:none">🚀 ${tr('從第一個實驗開始', 'Start the first lab')}</a><a class="btn" href="#test" style="text-decoration:none">📝 ${tr('前測／後測', 'Pre/post test')}</a></div>
+        <div class="home-sec"><a href="#map">🗺️ <b>${tr('學習地圖', 'Learning map')}</b><span>${tr('看看自己走到哪、還缺哪些概念', 'See where you are and which ideas are left')}</span></a><a href="#teacher">🏫 <b>${tr('教師／課堂使用說明', 'For teachers')}</b><span>${tr('建議課堂流程與帶領技巧', 'Lesson plan and facilitation tips')}</span></a></div>
         ${done ? `<div class="small">${tr(`你已完成 ${done} / ${total} 個實驗的探究流程。`, `You have completed the inquiry in ${done} of ${total} labs.`)}</div>` : ''}
       </section>
       <div class="grid g2">
