@@ -8,7 +8,7 @@
    6    neurons connect into a network, then the network gets deeper
    7    generative AI: predict the next token, one token at a time
    8    tagline + Start button
-   Auto-plays once on the home page; replayable; Skip / Esc; reduced-motion → static end frame.
+   Auto-plays on every home page load; replayable; Skip / Esc; reduced-motion → static end frame.
    ============================================================ */
 (function () {
   const { tr, $ } = MFA;
@@ -323,7 +323,7 @@
       if (t < START[SCENES.length - 1] + 30) raf = requestAnimationFrame(frame); else raf = 0;
     }
 
-    if (reduce) { ctx.clearRect(0, 0, W, H); endBox.classList.add('show'); dots.forEach(d => d.classList.add('on')); $('.intro-replay', el).classList.add('hide'); return; }
+    if (reduce) { ctx.clearRect(0, 0, W, H); endBox.classList.add('show'); dots.forEach(d => d.classList.add('on')); $('.intro-replay', el).textContent = tr('播放動畫', 'Play animation'); return; }
     raf = requestAnimationFrame(frame);
   };
 
