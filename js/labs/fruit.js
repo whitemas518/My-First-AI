@@ -71,11 +71,11 @@
       });
     }
     // axes
-    ctx.strokeStyle = '#8A7462'; ctx.lineWidth = 1; ctx.strokeRect(pad.l, pad.t, pw, ph);
-    ctx.fillStyle = '#704F34'; ctx.font = 'bold 12px sans-serif';
+    ctx.strokeStyle = '#78716C'; ctx.lineWidth = 1; ctx.strokeRect(pad.l, pad.t, pw, ph);
+    ctx.fillStyle = '#57534E'; ctx.font = 'bold 12px sans-serif';
     ctx.fillText(L(FEATS[s.p.fx].name) + ' →', pad.l + 4, h - 8);
     ctx.save(); ctx.translate(13, pad.t + ph - 4); ctx.rotate(-Math.PI / 2); ctx.fillText(L(FEATS[s.p.fy].name) + ' →', 0, 0); ctx.restore();
-    ctx.font = '10px sans-serif'; ctx.fillStyle = '#8A7462';
+    ctx.font = '10px sans-serif'; ctx.fillStyle = '#78716C';
     [0, 0.5, 1].forEach(t => {
       ctx.fillText(fmt(denorm(s.p.fx, t), FEATS[s.p.fx].max > 10 ? 0 : 1), pad.l + t * pw - (t ? 14 : 0), pad.t + ph + 12);
       ctx.fillText(fmt(denorm(s.p.fy, t), FEATS[s.p.fy].max > 10 ? 0 : 1), 18, pad.t + (1 - t) * ph + 4);
@@ -93,14 +93,14 @@
         ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = d.test ? '#fff' : FRUITS[d.k].color; ctx.fill();
         ctx.lineWidth = 2; ctx.strokeStyle = FRUITS[d.k].color; ctx.stroke();
       }
-      if (wrong) { ctx.strokeStyle = '#B95535'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.stroke(); }
+      if (wrong) { ctx.strokeStyle = '#B91C1C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.stroke(); }
     });
     if (s.query) {
       const x = pad.l + s.query[0] * pw, y = pad.t + (1 - s.query[1]) * ph;
-      ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#3B2A1E'; ctx.fillText('❓', x, y); ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+      ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#1C1917'; ctx.fillText('❓', x, y); ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
     }
     cv._geom = { pad, pw, ph };
-    MFA.lineChart($('#fr-loss'), [{ data: s.lossHist, color: '#C47757', label: 'Loss' }], { xLabel: tr('訓練回合', 'epoch'), yMin: 0 });
+    MFA.lineChart($('#fr-loss'), [{ data: s.lossHist, color: '#C2410C', label: 'Loss' }], { xLabel: tr('訓練回合', 'epoch'), yMin: 0 });
     const ah = s.accHist || [];
     MFA.lineChart($('#fr-acc'), [{ data: ah.map(a => a[0]), color: '#38668C', label: tr('訓練準確率', 'train acc.') }, { data: ah.map(a => a[1]), color: '#287A6A', label: tr('測試準確率', 'test acc.'), dash: true }], { xLabel: tr('訓練進度', 'progress'), yMin: 0, yMax: 1 });
     const wh = s.wHist || []; const flist = s.p.fruits.split(",");
@@ -125,7 +125,7 @@
 
   function queryBox() {
     const s = S(); const el = $('#fr-q'); if (!el) return;
-    if (!s.query) { el.innerHTML = `<div class="small">👆 ${tr('點圖上任何位置，放入一顆「新水果」，看模型怎麼預測。', 'Tap anywhere on the chart to drop in a “new fruit” and see the prediction.')}</div>`; return; }
+    if (!s.query) { el.innerHTML = `<div class="small">${tr('點圖上任何位置，放入一顆「新水果」，看模型怎麼預測。', 'Tap anywhere on the chart to drop in a “new fruit” and see the prediction.')}</div>`; return; }
     const list = s.p.fruits.split(',');
     const vx = denorm(s.p.fx, s.query[0]), vy = denorm(s.p.fy, s.query[1]);
     if (!s.model) { el.innerHTML = `${tr('新樣本', 'New sample')}: ${esc(L(FEATS[s.p.fx].short))}=${fmt(vx, 1)}, ${esc(L(FEATS[s.p.fy].short))}=${fmt(vy, 1)} — ${tr('先訓練模型才能預測。', 'train the model first.')}`; return; }
@@ -241,7 +241,7 @@
             ${MFA.slider('fr-noise', tr('干擾程度', 'Noise'), 0, 1, 0.05, s.p.noise)}
             ${MFA.slider('fr-lr', tr('學習率', 'Learning rate'), 0.01, 3, 0.01, s.p.lr)}
             ${MFA.slider('fr-ep', tr('訓練回合', 'Epochs'), 10, 1000, 10, s.p.epochs)}
-            <div class="btns"><button class="btn go" id="fr-train">▶ ${tr('訓練', 'Train')}</button><button class="btn" id="fr-resample">🎲 ${tr('重新抽樣資料', 'New random data')}</button></div>
+            <div class="btns"><button class="btn go" id="fr-train">▶ ${tr('訓練', 'Train')}</button><button class="btn" id="fr-resample">${tr('重新抽樣資料', 'New random data')}</button></div>
             <div class="small">${tr('小技巧：一次只改一個條件，比較才有意義。', 'Tip: change one thing at a time so comparisons mean something.')}</div>
           </div>
         </div>

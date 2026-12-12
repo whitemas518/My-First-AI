@@ -27,16 +27,16 @@
     const acc = (m, ds) => ds.length ? ds.filter(d => ML.argmax(m.predict([d.x, d.y])) === d.c).length / ds.length : null;
     function drawOne(cv, m, title) {
       if (!cv) return; const s = S(); const { ctx, w, h } = MFA.fitCanvas(cv, 0.9);
-      if (m) MFA.fillRegions(ctx, 0, 0, w, h, 48, 48, (u, v) => { const p = m.predict([u * 2 - 1, v * 2 - 1]); return MFA.hexA(p[1] > 0.5 ? '#287A6A' : '#C47757', 0.08 + 0.4 * Math.abs(p[1] - 0.5)); });
-      s.data.forEach(d => { const x = (d.x + 1) / 2 * w, y = (1 - (d.y + 1) / 2) * h; ctx.beginPath(); ctx.arc(x, y, d.test ? 3.5 : 4, 0, 7); ctx.fillStyle = d.test ? '#fff' : (d.c ? '#287A6A' : '#C47757'); ctx.fill(); ctx.strokeStyle = d.c ? '#287A6A' : '#C47757'; ctx.lineWidth = 1.5; ctx.stroke(); });
-      ctx.fillStyle = '#3B2A1E'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(title, 8, 18);
-      ctx.font = '11px sans-serif'; ctx.fillStyle = '#704F34'; ctx.fillText(L(SETS[s.p.set].fx) + ' →', 8, h - 6);
+      if (m) MFA.fillRegions(ctx, 0, 0, w, h, 48, 48, (u, v) => { const p = m.predict([u * 2 - 1, v * 2 - 1]); return MFA.hexA(p[1] > 0.5 ? '#287A6A' : '#C2410C', 0.08 + 0.4 * Math.abs(p[1] - 0.5)); });
+      s.data.forEach(d => { const x = (d.x + 1) / 2 * w, y = (1 - (d.y + 1) / 2) * h; ctx.beginPath(); ctx.arc(x, y, d.test ? 3.5 : 4, 0, 7); ctx.fillStyle = d.test ? '#fff' : (d.c ? '#287A6A' : '#C2410C'); ctx.fill(); ctx.strokeStyle = d.c ? '#287A6A' : '#C2410C'; ctx.lineWidth = 1.5; ctx.stroke(); });
+      ctx.fillStyle = '#1C1917'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(title, 8, 18);
+      ctx.font = '11px sans-serif'; ctx.fillStyle = '#57534E'; ctx.fillText(L(SETS[s.p.set].fx) + ' →', 8, h - 6);
     }
     function draw() {
       const s = S();
       drawOne($('#mp-a'), s.models && s.models.a, tr('邏輯斯迴歸（無隱藏層）', 'Logistic regression (no hidden layer)'));
       drawOne($('#mp-b'), s.models && s.models.b, tr(`多層感知器（${s.p.layers} 層 × ${s.p.neurons}）`, `MLP (${s.p.layers} × ${s.p.neurons})`));
-      MFA.lineChart($('#mp-loss'), [{ data: s.lossA, color: '#C47757', label: tr('邏輯斯迴歸', 'Logistic') }, { data: s.lossB, color: '#287A6A', label: 'MLP' }], { xLabel: tr('回合', 'epoch'), yMin: 0 });
+      MFA.lineChart($('#mp-loss'), [{ data: s.lossA, color: '#C2410C', label: tr('邏輯斯迴歸', 'Logistic') }, { data: s.lossB, color: '#287A6A', label: 'MLP' }], { xLabel: tr('回合', 'epoch'), yMin: 0 });
       const ms = s.models; const te = s.data.filter(d => d.test), trn = s.data.filter(d => !d.test);
       $('#mp-tab').innerHTML = `<div class="scroll-x"><table class="t"><tr><th></th><th>${tr('邏輯斯迴歸', 'Logistic')}</th><th>MLP</th></tr>
         <tr><td>${tr('參數數量', 'Parameters')}</td><td>${ms ? ms.a.paramCount() : '–'}</td><td>${ms ? ms.b.paramCount() : '–'}</td></tr>
@@ -127,10 +127,10 @@
             <div class="ctl"><div class="lbl">${tr('激活函數', 'Activation')}</div>${MFA.seg('mp-act', [['relu', 'ReLU'], ['tanh', 'tanh'], ['sigmoid', 'sigmoid']], s.p.act)}</div>
             ${MFA.slider('mp-ep', tr('訓練回合', 'Epochs'), 20, 1500, 10, s.p.epochs)}
             ${MFA.slider('mp-noise', tr('標籤雜訊（貼錯答案比例）', 'Label noise (wrong answers)'), 0, 0.3, 0.01, s.p.noise)}
-            <div class="btns"><button class="btn go" id="mp-train">▶ ${tr('同時訓練兩個模型', 'Train both')}</button><button class="btn sm" id="mp-new">🎲 ${tr('新資料', 'New data')}</button></div></div></div>
+            <div class="btns"><button class="btn go" id="mp-train">▶ ${tr('同時訓練兩個模型', 'Train both')}</button><button class="btn sm" id="mp-new">${tr('新資料', 'New data')}</button></div></div></div>
           <div><div class="card"><span class="sec-label">${tr('判斷邊界並排比較', 'Boundaries side by side')}</span>
               <div class="grid g2"><div class="canvas-wrap"><canvas id="mp-a"></canvas></div><div class="canvas-wrap"><canvas id="mp-b"></canvas></div></div>
-              <div class="legend small"><span><i style="background:#287A6A"></i>${esc(L(SETS[s.p.set].lab[1]))}</span><span><i style="background:#C47757"></i>${esc(L(SETS[s.p.set].lab[0]))}</span><span>○ ${tr('測試資料', 'test data')}</span><span>${tr('縱軸', 'y-axis')}: ${esc(L(SETS[s.p.set].fy))}</span></div></div>
+              <div class="legend small"><span><i style="background:#287A6A"></i>${esc(L(SETS[s.p.set].lab[1]))}</span><span><i style="background:#C2410C"></i>${esc(L(SETS[s.p.set].lab[0]))}</span><span>○ ${tr('測試資料', 'test data')}</span><span>${tr('縱軸', 'y-axis')}: ${esc(L(SETS[s.p.set].fy))}</span></div></div>
             <div class="card"><span class="sec-label">${tr('透明化：Loss 與數據', 'Transparent: loss & numbers')}</span><canvas id="mp-loss"></canvas><div id="mp-tab"></div></div>
             <div class="card"><span class="sec-label">${tr('比較：歷次紀錄', 'Compare: run history')}</span><div id="mp-hist"></div></div></div>
           <div>${s.cp.html()}${MFA.hintHtml(ID)}</div></div>`;
@@ -181,14 +181,14 @@
     function draw() {
       const s = S(); const cv = $('#ae-cv'); if (!cv) return;
       const { ctx, w, h } = MFA.fitCanvas(cv, 0.8);
-      if (!s.Z) { ctx.fillStyle = '#8A7462'; ctx.font = '14px sans-serif'; ctx.fillText(tr('訓練後，這裡會顯示 AI 自己學到的 2 維特徵', 'After training, the 2-D features the AI learned appear here'), 12, h / 2); }
+      if (!s.Z) { ctx.fillStyle = '#78716C'; ctx.font = '14px sans-serif'; ctx.fillText(tr('訓練後，這裡會顯示 AI 自己學到的 2 維特徵', 'After training, the 2-D features the AI learned appear here'), 12, h / 2); }
       else {
         const xs = s.Z.map(z => z[0]), ys = s.Z.map(z => z[1] != null ? z[1] : 0);
         const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
         const P = (a, b) => [16 + (a - x0) / ((x1 - x0) || 1) * (w - 32), 16 + (1 - (b - y0) / ((y1 - y0) || 1)) * (h - 32)];
         s.Z.forEach((z, i) => {
           const [x, y] = P(z[0], z[1] != null ? z[1] : 0); const col = s.colorBy === 'truth' ? MFA.COLORS[s.data[i].g] : MFA.COLORS[s.res.A[i]];
-          ctx.beginPath(); ctx.arc(x, y, i === s.pick ? 8 : 4.5, 0, 7); ctx.fillStyle = col; ctx.fill(); if (i === s.pick) { ctx.strokeStyle = '#3B2A1E'; ctx.lineWidth = 2; ctx.stroke(); }
+          ctx.beginPath(); ctx.arc(x, y, i === s.pick ? 8 : 4.5, 0, 7); ctx.fillStyle = col; ctx.fill(); if (i === s.pick) { ctx.strokeStyle = '#1C1917'; ctx.lineWidth = 2; ctx.stroke(); }
         });
         cv._pts = s.Z.map((z, i) => P(z[0], z[1] != null ? z[1] : 0));
       }

@@ -60,10 +60,10 @@
     const pad = { l: 50, b: 34, t: 8, r: 10 }; const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
     const fx = FEATS[s.p.fx], fy = FEATS[s.p.fy];
     const P = (a, b) => [pad.l + (a - fx.min) / (fx.max - fx.min) * pw, pad.t + (1 - (b - fy.min) / (fy.max - fy.min)) * ph];
-    ctx.strokeStyle = '#8A7462'; ctx.strokeRect(pad.l, pad.t, pw, ph);
-    ctx.fillStyle = '#704F34'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(L(fx.name) + ' →', pad.l + 4, h - 8);
+    ctx.strokeStyle = '#78716C'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+    ctx.fillStyle = '#57534E'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(L(fx.name) + ' →', pad.l + 4, h - 8);
     ctx.save(); ctx.translate(13, pad.t + ph - 4); ctx.rotate(-Math.PI / 2); ctx.fillText(L(fy.name) + ' →', 0, 0); ctx.restore();
-    ctx.font = '10px sans-serif'; ctx.fillStyle = '#8A7462';
+    ctx.font = '10px sans-serif'; ctx.fillStyle = '#78716C';
     [0, 0.5, 1].forEach(t => { ctx.fillText(fmt(fx.min + t * (fx.max - fx.min), 0), pad.l + t * pw - (t ? 22 : 0), pad.t + ph + 12); ctx.fillText(fmt(fy.min + t * (fy.max - fy.min), 0), 16, pad.t + (1 - t) * ph + 4); });
     const shapes = ['●', '▲', '■', '◆'];
     s.data.forEach((d, i) => {
@@ -77,7 +77,7 @@
       const rc = toRaw(s, c); const [x, y] = P(rc[0], rc[1]);
       ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - 9, y - 9); ctx.lineTo(x + 9, y + 9); ctx.moveTo(x + 9, y - 9); ctx.lineTo(x - 9, y + 9); ctx.stroke();
       ctx.lineWidth = 2.5; ctx.strokeStyle = MFA.COLORS[j % MFA.COLORS.length]; ctx.stroke();
-      ctx.fillStyle = '#3B2A1E'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('C' + (j + 1), x + 10, y - 8);
+      ctx.fillStyle = '#1C1917'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('C' + (j + 1), x + 10, y - 8);
     });
     MFA.lineChart($('#cl-in'), [{ data: s.inHist, color: '#38668C', label: tr('誤差 inertia', 'inertia') }], { xLabel: tr('分配次數', 'assignment step'), yMin: 0 });
   }
@@ -172,7 +172,7 @@
           ${MFA.slider('cl-n', tr('顧客人數', 'Customers'), 20, 300, 10, s.p.n)}
           ${MFA.slider('cl-sp', tr('分散程度', 'Spread'), 0.4, 2.4, 0.1, s.p.spread)}
           <div class="btns"><button class="btn" id="cl-init-b">① ${tr('放置群中心', 'Place centroids')}</button><button class="btn" id="cl-step">⏭ ${tr('單步', 'Step')}</button><button class="btn go" id="cl-run">▶ ${tr('自動訓練', 'Run')}</button></div>
-          <div class="btns"><button class="btn sm" id="cl-seed">🎲 ${tr('換隨機種子', 'New seed')}</button><button class="btn sm" id="cl-new">👥 ${tr('新的顧客資料', 'New customers')}</button><button class="btn sm" id="cl-elbow-b">📉 ${tr('手肘法', 'Elbow chart')}</button></div>
+          <div class="btns"><button class="btn sm" id="cl-seed">${tr('換隨機種子', 'New seed')}</button><button class="btn sm" id="cl-new">👥 ${tr('新的顧客資料', 'New customers')}</button><button class="btn sm" id="cl-elbow-b">📉 ${tr('手肘法', 'Elbow chart')}</button></div>
         </div></div>
         <div>
           <div class="card"><span class="sec-label">${tr('顧客分布與群中心', 'Customers & centroids')}</span>

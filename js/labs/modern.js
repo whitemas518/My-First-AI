@@ -133,7 +133,7 @@
           <div class="card"><span class="sec-label">${tr('① 訓練資料（語料）', '① Training data (corpus)')}</span>
             <div class="ctl"><div class="lbl">${tr('切字方式', 'Tokenise by')}</div>${MFA.seg('nt-lang', [['zh', ['中文：每個字', 'Chinese characters']], ['en', ['英文：每個單字', 'English words']]], s.lang)}</div>
             <textarea id="nt-corpus" rows="6">${esc(s.corpus)}</textarea>
-            <div class="btns"><button class="btn sm" id="nt-retrain">🔁 ${tr('用這段文字重新訓練', 'Retrain on this text')}</button><button class="btn sm" id="nt-default">↺ ${tr('預設語料', 'Default text')}</button></div>
+            <div class="btns"><button class="btn sm" id="nt-retrain">${tr('用這段文字重新訓練', 'Retrain on this text')}</button><button class="btn sm" id="nt-default">↺ ${tr('預設語料', 'Default text')}</button></div>
             <span class="sec-label">${tr('控制變因', 'Settings')}</span>
             ${MFA.slider('nt-n', tr('上下文長度 n', 'Context length n'), 1, 5, 1, s.p.n)}
             ${MFA.slider('nt-t', tr('溫度（創意程度）', 'Temperature (creativity)'), 0.1, 2.5, 0.1, s.p.temp)}
@@ -141,7 +141,7 @@
           <div><div class="card"><span class="sec-label">${tr('② 推論：一個字一個字生成', '② Inference: one token at a time')}</span>
               <div class="ctl"><div class="lbl">${tr('提示詞（開頭）', 'Prompt (start)')}</div><input type="text" id="nt-prompt" value="${esc(s.prompt)}"></div>
               <div class="genout" id="nt-out"></div>
-              <div class="btns"><button class="btn dark" id="nt-step">➕ ${tr('下一個字', 'Next token')}</button><button class="btn go" id="nt-gen">✨ ${tr('生成一段', 'Generate')}</button><button class="btn sm" id="nt-clear">🧹 ${tr('清除', 'Clear')}</button></div>
+              <div class="btns"><button class="btn dark" id="nt-step">${tr('下一個字', 'Next token')}</button><button class="btn go" id="nt-gen">${tr('生成一段', 'Generate')}</button><button class="btn sm" id="nt-clear">${tr('清除', 'Clear')}</button></div>
               <div id="nt-dist"></div><div class="stats" id="nt-stats"></div></div>
             <div class="card"><span class="sec-label">${tr('透明化：自監督的訓練資料', 'Transparent: self-supervised pairs')}</span><div id="nt-pairs"></div></div>
             <div class="card"><span class="sec-label">${tr('比較：歷次生成', 'Compare: generations')}</span><div id="nt-hist"></div></div></div>
@@ -250,10 +250,10 @@
           <div class="card"><span class="sec-label">${tr('控制變因', 'Settings')}</span>
             ${MFA.slider('pf-beta', tr('偏好強度 β', 'Preference strength β'), 0, 4, 0.1, s.p.beta)}
             <div class="ctl"><div class="lbl">${tr('模擬標註員偏好的關鍵字', 'Keyword the simulated rater likes')}</div><input type="text" id="pf-kw" value="${esc(s.kw)}"></div>
-            <div class="btns"><button class="btn dark" id="pf-auto">🤖 ${tr('模擬標註 10 次', 'Simulate 10 ratings')}</button><button class="btn go" id="pf-evalb">📊 ${tr('評估效果', 'Evaluate')}</button><button class="btn sm" id="pf-reset">↺ ${tr('清除偏好', 'Reset preferences')}</button></div>
+            <div class="btns"><button class="btn dark" id="pf-auto">${tr('模擬標註 10 次', 'Simulate 10 ratings')}</button><button class="btn go" id="pf-evalb">${tr('評估效果', 'Evaluate')}</button><button class="btn sm" id="pf-reset">↺ ${tr('清除偏好', 'Reset preferences')}</button></div>
             <div id="pf-eval" class="small"></div></div></div>
           <div><div class="card"><span class="sec-label">${tr('你是標註員：哪個回答比較好？', 'You are the rater: which answer is better?')}</span><div id="pf-pair"></div>
-              <div class="btns"><button class="btn sm" id="pf-new">🔄 ${tr('換一組', 'New pair')}</button></div></div>
+              <div class="btns"><button class="btn sm" id="pf-new">${tr('換一組', 'New pair')}</button></div></div>
             <div class="card"><span class="sec-label">${tr('透明化：獎勵模型', 'Transparent: the reward model')}</span><div id="pf-bias"></div></div>
             <div class="card"><span class="sec-label">${tr('比較：歷次評估', 'Compare: evaluations')}</span><div id="pf-hist"></div></div></div>
           <div>${s.cp.html()}${MFA.hintHtml(ID)}</div></div>`;
@@ -331,7 +331,7 @@
           <div class="card tint2"><span class="sec-label">${tr('① 自監督式學習：遮住一個字', '① Self-supervised learning: hide a word')}</span>
             <p>${tr('不必請人標註，把文字遮住一部分，「被遮住的字」就是答案。BERT、GPT 等模型都是這樣從海量文字自己出題、自己學。', 'No human labelling needed: hide part of the text and the hidden word becomes the answer. Models like BERT and GPT set their own exams from huge amounts of text this way.')}</p>
             <div id="cc-cloze"></div>
-            <div class="btns"><button class="btn dark" id="cc-show">👀 ${tr('揭曉答案', 'Reveal')}</button><button class="btn sm" id="cc-next">🔄 ${tr('換一題', 'Another')}</button></div>
+            <div class="btns"><button class="btn dark" id="cc-show">${tr('揭曉答案', 'Reveal')}</button><button class="btn sm" id="cc-next">${tr('換一題', 'Another')}</button></div>
             <div class="small">${tr('題目來自「下一個字預測」實驗室的語料，換成你的文字也可以。', 'Sentences come from the Next-token lab corpus — swap in your own text there.')}</div></div>
           <div class="card tint4"><span class="sec-label">${tr('② 提示詞、訓練、推論，分得清嗎？', '② Prompt, training or inference?')}</span>
             <p class="small">${tr('<b>訓練</b>：改變模型的權重。<b>推論</b>：用固定的權重算出答案。<b>提示詞</b>：推論時給模型的輸入與指示，不會改變權重。', '<b>Training</b> changes the model’s weights. <b>Inference</b> uses fixed weights to compute an answer. A <b>prompt</b> is the input/instructions given at inference time — it does not change the weights.')}</p>

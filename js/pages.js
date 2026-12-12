@@ -19,8 +19,8 @@
         <p class="sub">${tr('透過訓練 AI，認識 AI。', 'Understand AI by training it yourself.')}</p>
         <h2 style="margin-top:4px">My First AI｜${tr('從 AI 使用者到 AI 理解者', 'From AI user to AI understander')}</h2>
         <p>${tr('以生活情境、真實模型訓練與控制變因實驗，帶零基礎學習者理解 AI 的資料、模型、學習與推論機制，並連結到現代生成式 AI。不必寫程式，每個模型都在你的瀏覽器裡真的訓練。', 'Everyday scenarios, real model training and controlled experiments help complete beginners understand how AI uses data, models, learning and inference — and connect it to modern generative AI. No coding needed: every model really trains in your browser.')}</p>
-        <div class="btns"><a class="btn go" href="#fruit" style="text-decoration:none">🚀 ${tr('從第一個實驗開始', 'Start the first lab')}</a><a class="btn" href="#test" style="text-decoration:none">📝 ${tr('前測／後測', 'Pre/post test')}</a></div>
-        <div class="home-sec"><a href="#map">🗺️ <b>${tr('學習地圖', 'Learning map')}</b><span>${tr('看看自己走到哪、還缺哪些概念', 'See where you are and which ideas are left')}</span></a><a href="#teacher">🏫 <b>${tr('教師／課堂使用說明', 'For teachers')}</b><span>${tr('建議課堂流程與帶領技巧', 'Lesson plan and facilitation tips')}</span></a></div>
+        <div class="btns"><a class="btn go" href="#fruit" style="text-decoration:none">${tr('從第一個實驗開始', 'Start the first lab')}${MFA.icon('arrow', 16)}</a><a class="btn" href="#test" style="text-decoration:none">${tr('前測／後測', 'Pre/post test')}</a></div>
+        <div class="home-sec"><a href="#map"><b>${tr('學習地圖', 'Learning map')}</b><span>${tr('看看自己走到哪、還缺哪些概念', 'See where you are and which ideas are left')}</span></a><a href="#teacher"><b>${tr('教師／課堂使用說明', 'For teachers')}</b><span>${tr('建議課堂流程與帶領技巧', 'Lesson plan and facilitation tips')}</span></a></div>
         ${done ? `<div class="small">${tr(`你已完成 ${done} / ${total} 個實驗的探究流程。`, `You have completed the inquiry in ${done} of ${total} labs.`)}</div>` : ''}
       </section>
       <div class="grid g2">
@@ -34,17 +34,17 @@
       <div class="grid g4">
         ${[1, 2, 3, 4].map(s => `<div class="stage-card st${s}"><div class="num">0${s}</div><h3>${esc(L(MFA.STAGES[s].name))}</h3><div class="small" style="font-weight:800">${esc(L(MFA.STAGES[s].sub))}</div>
           <ul class="small">${bullets[s].map(b => `<li>${esc(L(b))}</li>`).join('')}</ul>
-          <div style="margin-top:8px">${labsOf(s).map(l => `<a class="chip" href="#${l.id}" style="text-decoration:none;color:var(--ink)">${l.icon} ${esc(L(l.short))}${MFA.progress[l.id] && MFA.progress[l.id].doneAt ? ' ✓' : ''}</a>`).join('')}</div></div>`).join('')}
+          <div style="margin-top:8px">${labsOf(s).map(l => `<a class="chip" href="#${l.id}" style="text-decoration:none;color:var(--ink)">${esc(L(l.short))}${MFA.progress[l.id] && MFA.progress[l.id].doneAt ? ' ✓' : ''}</a>`).join('')}</div></div>`).join('')}
       </div>
       <div class="card" style="margin-top:12px"><b style="color:var(--brown)">${tr('探究式學習', 'Inquiry-based learning')}</b>
         <div class="flow" style="margin-top:6px">${MFA.STEPS.map((s, i) => `<div class="st done"><b>${i + 1}</b>${tr(s[1], s[2])}</div>`).join('')}</div>
         <div class="small">${tr('每個實驗室都依照這個流程：先預測，再只改變一個條件、訓練、比較，最後解釋結果。', 'Every lab follows this flow: predict first, change one setting, train, compare, then explain.')}</div></div>
       <div class="grid g3">
-        <div class="card"><b>🔍 ${tr('透明化訓練', 'Transparent training')}</b><p class="small">${tr('觀察模型係數、群中心、Q 值、神經網路權重及 Loss 的真實變化。', 'Watch real coefficients, centroids, Q-values, network weights and Loss change.')}</p></div>
-        <div class="card"><b>💻 ${tr('程式碼判讀', 'Code reading')}</b><p class="small">${tr('圖形化設定與 Python 程式碼同步對照；以理解、驗證為主，不強制寫程式。', 'Graphical settings stay in sync with Python code; the aim is understanding, not writing code.')}</p></div>
-        <div class="card"><b>💡 ${tr('適時教學引導', 'Timely guidance')}</b><p class="small">${tr('卡關時提供情境式提示與解釋；生成式 AI 助教為選配。', 'Context-aware hints when you get stuck; a generative-AI tutor is optional.')}</p></div>
+        <div class="card"><b>${tr('透明化訓練', 'Transparent training')}</b><p class="small">${tr('觀察模型係數、群中心、Q 值、神經網路權重及 Loss 的真實變化。', 'Watch real coefficients, centroids, Q-values, network weights and Loss change.')}</p></div>
+        <div class="card"><b>${tr('程式碼判讀', 'Code reading')}</b><p class="small">${tr('圖形化設定與 Python 程式碼同步對照；以理解、驗證為主，不強制寫程式。', 'Graphical settings stay in sync with Python code; the aim is understanding, not writing code.')}</p></div>
+        <div class="card"><b>${tr('適時教學引導', 'Timely guidance')}</b><p class="small">${tr('卡關時提供情境式提示與解釋；生成式 AI 助教為選配。', 'Context-aware hints when you get stuck; a generative-AI tutor is optional.')}</p></div>
       </div>
-      <div class="card"><b>📱 ${tr('分享這個網站', 'Share this site')}</b>
+      <div class="card"><b>${tr('分享這個網站', 'Share this site')}</b>
         <div class="grid g2" style="align-items:center"><div class="qr"><img src="assets/qr.png" alt="QR code" onerror="this.parentElement.innerHTML='<span class=small>${tr('（部署後會在這裡顯示 QR Code）', '(QR code appears here once deployed)')}</span>'"></div>
         <div class="small">${tr('用手機掃描即可體驗。所有訓練都在裝置上完成，不需安裝、不上傳資料。', 'Scan with a phone to try it. All training runs on the device: nothing to install, nothing uploaded.')}</div></div></div>`;
   };
@@ -64,7 +64,7 @@
       <p class="disclaimer">${tr('本作品為創意構想之原型，平台功能與教育成效尚待實作驗證。', 'This is a prototype of a creative concept; features and educational effectiveness are yet to be verified.')}</p>
       <h3>${tr('參考資料', 'References')}</h3>
       <ol class="small"><li>OpenAI, “Introducing ChatGPT,” 2022. openai.com/index/chatgpt/</li><li>TensorFlow, “A Neural Network Playground.” playground.tensorflow.org/</li><li>G. Wadekar, “RL Interactive Lab.” wadekarg.github.io/RL-interactive-lab/</li></ol>
-      <div class="btns"><button class="btn sm" id="ab-reset">🧹 ${tr('清除此裝置上的學習進度', 'Clear progress on this device')}</button></div></div>`;
+      <div class="btns"><button class="btn sm" id="ab-reset">${tr('清除此裝置上的學習進度', 'Clear progress on this device')}</button></div></div>`;
     $('#ab-reset').onclick = () => { MFA.ls.del('mfa.progress'); if (MFA.clearSaved) MFA.clearSaved(); Object.keys(MFA.labs).forEach(k => { delete MFA.store[k]; }); MFA.progress = { _start: Date.now() }; MFA.saveProgress(); MFA.toast(tr('已清除', 'Cleared')); MFA.refreshNav(); };
   };
 
@@ -89,7 +89,7 @@
     const st = MFA.store._test = MFA.store._test || { mode: 'pre', code: MFA.ls.get('mfa.pcode') || '', a: {}, l: {} };
     const recs = JSON.parse(MFA.ls.get('mfa.tests') || '[]');
     const likerts = st.mode === 'post' ? LIKERT.concat(LIKERT_POST) : LIKERT;
-    main.innerHTML = `<div class="card"><h1>📝 ${tr('前測／後測', 'Pre-test / post-test')}</h1>
+    main.innerHTML = `<div class="card"><h1>${tr('前測／後測', 'Pre-test / post-test')}</h1>
       <p class="small">${tr('使用平台前做「前測」，使用後做「後測」，比較 AI 理解、操作信心與學習興趣的變化。結果只存在這台裝置上，可匯出 CSV。', 'Take the pre-test before using the platform and the post-test after, to compare understanding, confidence and interest. Results stay on this device and can be exported as CSV.')}</p>
       <div class="grid g2"><div class="ctl"><div class="lbl">${tr('受試者代號（請勿填真實姓名）', 'Participant code (no real names)')}</div><input type="text" id="ts-code" value="${esc(st.code)}" placeholder="P01"></div>
       <div class="ctl"><div class="lbl">${tr('測驗類型', 'Type')}</div>${MFA.seg('ts-mode', [['pre', ['前測', 'Pre-test']], ['post', ['後測', 'Post-test']]], st.mode)}</div></div></div>
@@ -97,10 +97,10 @@
         ${QUIZ.map((q, i) => `<div style="margin:10px 0"><b>${i + 1}. ${esc(L(q.q))}</b><div class="opts">${q.o.map((o, j) => `<label class="${st.a[i] === j ? 'on' : ''}"><input type="radio" name="tq${i}" value="${j}" ${st.a[i] === j ? 'checked' : ''}> ${esc(L(o))}</label>`).join('')}</div></div>`).join('')}</div>
       <div class="card"><span class="sec-label">${tr('二、自我評估（1＝非常不同意，5＝非常同意）', 'Part 2: Self-rating (1 = strongly disagree, 5 = strongly agree)')}</span>
         ${likerts.map((q, i) => `<div style="margin:10px 0"><b>${esc(L(q))}</b><div class="seg" data-lk="${i}">${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}" class="${st.l[i] === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>`).join('')}</div>
-      <div class="btns"><button class="btn go" id="ts-submit">✅ ${tr('送出', 'Submit')}</button></div><div id="ts-result"></div>
+      <div class="btns"><button class="btn go" id="ts-submit">${tr('送出', 'Submit')}</button></div><div id="ts-result"></div>
       <div class="card"><span class="sec-label">${tr('此裝置上的紀錄', 'Records on this device')}</span>
         ${recs.length ? `<div class="scroll-x"><table class="t"><tr><th>${tr('代號', 'Code')}</th><th>${tr('類型', 'Type')}</th><th>${tr('時間', 'Time')}</th><th>${tr('得分', 'Score')}</th><th>${tr('完成實驗數', 'Labs done')}</th></tr>${recs.slice().reverse().map(r => `<tr><td>${esc(r.code)}</td><td>${r.mode === 'pre' ? tr('前測', 'pre') : tr('後測', 'post')}</td><td>${new Date(r.time).toLocaleString()}</td><td>${r.score}/${QUIZ.length}</td><td>${r.labsDone}</td></tr>`).join('')}</table></div>` : `<div class="small">${tr('尚無紀錄', 'No records yet')}</div>`}
-        <div class="btns"><button class="btn sm" id="ts-csv">⬇️ ${tr('匯出 CSV', 'Export CSV')}</button><button class="btn sm" id="ts-copy">📋 ${tr('複製 CSV', 'Copy CSV')}</button><button class="btn sm" id="ts-clear">🧹 ${tr('清除紀錄', 'Clear records')}</button></div></div>`;
+        <div class="btns"><button class="btn sm" id="ts-csv">${tr('匯出 CSV', 'Export CSV')}</button><button class="btn sm" id="ts-copy">${tr('複製 CSV', 'Copy CSV')}</button><button class="btn sm" id="ts-clear">${tr('清除紀錄', 'Clear records')}</button></div></div>`;
     $('#ts-code').oninput = e => { st.code = e.target.value.trim(); MFA.ls.set('mfa.pcode', st.code); };
     MFA.bindSeg(main, 'ts-mode', v => { st.mode = v; st.l = {}; MFA.render(); });
     QUIZ.forEach((_, i) => $$(`input[name=tq${i}]`).forEach(r => r.onchange = () => { st.a[i] = +r.value; $$(`input[name=tq${i}]`).forEach(x => x.parentElement.classList.toggle('on', x.checked)); }));
@@ -117,7 +117,7 @@
       recs.push(rec); MFA.ls.set('mfa.tests', JSON.stringify(recs));
       st.a = {}; st.l = {};
       MFA.render();
-      $('#ts-result').innerHTML = `<div class="verdict ok"><b>${tr('已記錄！得分', 'Saved! Score')}：${score} / ${QUIZ.length}</b><br>${QUIZ.map((q, i) => `${i + 1}. ${rec.answers[i] === q.a ? '✅' : '❌ ' + tr('正解', 'answer') + '：' + esc(L(q.o[q.a]))}`).join('<br>')}</div>`;
+      $('#ts-result').innerHTML = `<div class="verdict ok"><b>${tr('已記錄！得分', 'Saved! Score')}：${score} / ${QUIZ.length}</b><br>${QUIZ.map((q, i) => `${i + 1}. ${rec.answers[i] === q.a ? '' : '' + tr('正解', 'answer') + '：' + esc(L(q.o[q.a]))}`).join('<br>')}</div>`;
       $('#ts-result').scrollIntoView({ behavior: 'smooth' });
     };
     const makeCsv = () => {

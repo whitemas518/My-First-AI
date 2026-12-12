@@ -28,7 +28,7 @@
       if (MFA.ls.get('mfa.nudge.off')) return;
       const el = $('#tutor'); if (el && el.classList.contains('open')) { T.msgs.push({ role: 'assistant', content: msg }); T.repaint(); return; }
       let b = $('#nudge'); if (!b) { b = document.createElement('div'); b.id = 'nudge'; document.body.appendChild(b); }
-      b.innerHTML = `<button class="x" aria-label="close">✕</button><div class="tx">🤖 ${esc(msg)}</div><button class="btn sm go">${tr('問助教', 'Ask the tutor')}</button>`;
+      b.innerHTML = `<button class="x" aria-label="close">✕</button><div class="tx">${esc(msg)}</div><button class="btn sm go">${tr('問助教', 'Ask the tutor')}</button>`;
       b.classList.add('open');
       b.querySelector('.x').onclick = () => b.classList.remove('open');
       b.querySelector('.go').onclick = () => { b.classList.remove('open'); T.msgs.push({ role: 'assistant', content: msg }); $('#tutor').classList.add('open'); T.repaint(); };
@@ -36,7 +36,7 @@
     },
     repaint() {
       const el = $('#tutor'); if (!el) return; const hasKey = !!T.key();
-      el.innerHTML = `<div class="hd">🤖 ${tr('AI 助教', 'AI tutor')} <span class="pill">${hasKey ? 'Claude' : tr('內建提示模式', 'built-in hints')}</span><span class="spacer"></span><button class="iconbtn" id="tu-set">⚙️</button><button class="iconbtn" id="tu-x">✕</button></div>
+      el.innerHTML = `<div class="hd">${tr('AI 助教', 'AI tutor')} <span class="pill">${hasKey ? 'Claude' : tr('內建提示模式', 'built-in hints')}</span><span class="spacer"></span><button class="iconbtn" id="tu-set" aria-label="settings">${MFA.icon("gear", 16)}</button><button class="iconbtn" id="tu-x" aria-label="close">${MFA.icon("x", 16)}</button></div>
         <div class="bd" id="tu-bd">
           <div class="hide card" id="tu-cfg" style="font-size:.88rem">
             <b>${tr('選配：連接生成式 AI', 'Optional: connect generative AI')}</b>
@@ -66,7 +66,7 @@
       GLOSSARY.forEach(([re, a]) => { if (re.test(q)) out.push(L(a)); });
       const lab = MFA.current; const hs = lab ? (MFA.store['_hints_' + lab.id] || []) : [];
       if (hs.length) out.push(tr('根據你目前的實驗：', 'Based on your current experiment: ') + hs.map(h => L(h).replace(/<[^>]+>/g, '')).join(' '));
-      if (!out.length) out.push(tr('我目前是內建提示模式，能解釋：學習率、Loss、過度擬合、K-means、Q 值、權重、溫度、控制變因、自編碼器、DQN。也可以在 ⚙️ 連接生成式 AI。', 'I am in built-in mode and can explain: learning rate, loss, overfitting, K-means, Q-values, weights, temperature, controlled variables, autoencoders, DQN. You can also connect generative AI via ⚙️.'));
+      if (!out.length) out.push(tr('我目前是內建提示模式，能解釋：學習率、Loss、過度擬合、K-means、Q 值、權重、溫度、控制變因、自編碼器、DQN。也可以在 連接生成式 AI。', 'I am in built-in mode and can explain: learning rate, loss, overfitting, K-means, Q-values, weights, temperature, controlled variables, autoencoders, DQN. You can also connect generative AI via .'));
       return out.join('\n\n');
     },
     async send() {
@@ -88,10 +88,10 @@
         let res = await call(true);
         if (res.status === 400) res = await call(false);
         const data = await res.json();
-        if (!res.ok) text = `⚠ ${(data.error && data.error.message) || res.status}\n\n${T.offline(q)}`;
+        if (!res.ok) text = `${(data.error && data.error.message) || res.status}\n\n${T.offline(q)}`;
         else if (data.stop_reason === 'refusal') text = tr('這個問題我無法回答，換個方式問問看？', 'I can’t help with that one — try asking another way?');
         else text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim() || '…';
-      } catch (e) { text = `⚠ ${tr('連線失敗', 'Connection failed')}: ${e.message}\n\n${T.offline(q)}`; }
+      } catch (e) { text = `${tr('連線失敗', 'Connection failed')}: ${e.message}\n\n${T.offline(q)}`; }
       T.msgs[T.msgs.length - 1] = { role: 'assistant', content: text }; T.repaint();
     }
   };

@@ -53,7 +53,7 @@
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     return { ctx, w, h };
   };
-  MFA.COLORS = ['#C47757', '#38668C', '#287A6A', '#70538D', '#D9A441', '#8A7462', '#4D9DB8', '#B95592'];
+  MFA.COLORS = ['#0F766E', '#C2410C', '#1D4ED8', '#7C3AED', '#CA8A04', '#57534E', '#0891B2', '#BE185D'];
   MFA.hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
   // paint a smooth background (decision regions) without seams: fn(u,v) -> css colour, u,v in 0..1 (v up)
@@ -77,7 +77,7 @@
     if (yMax - yMin < 1e-9) yMax = yMin + 1;
     const n = Math.max(2, ...series.map(s => s.data.length));
     const X = i => pad.l + (w - pad.l - pad.r) * i / (n - 1), Y = v => pad.t + (h - pad.t - pad.b) * (1 - (v - yMin) / (yMax - yMin));
-    ctx.strokeStyle = '#EADBC8'; ctx.fillStyle = '#8A7462'; ctx.font = '11px sans-serif'; ctx.lineWidth = 1;
+    ctx.strokeStyle = '#E7E5E4'; ctx.fillStyle = '#78716C'; ctx.font = '11px sans-serif'; ctx.lineWidth = 1;
     for (let k = 0; k <= 4; k++) { const v = yMin + (yMax - yMin) * k / 4; const y = Y(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); ctx.fillText(Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2), 2, y + 4); }
     ctx.fillText(opt.xLabel || '', pad.l + (w - pad.l - pad.r) / 2 - ctx.measureText(opt.xLabel || '').width / 2, h - 6);
     ctx.fillText('0', pad.l, h - 6); ctx.fillText(String(n - 1), X(n - 1) - 14, h - 6);
@@ -86,7 +86,7 @@
       s.data.forEach((v, i) => { if (!Number.isFinite(v)) return; const x = X(i), y = Y(v); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
     });
     if (series.some(s => s.label)) {
-      let x = pad.l + 6; series.forEach(s => { if (!s.label) return; ctx.fillStyle = s.color; ctx.fillRect(x, pad.t + 2, 10, 10); ctx.fillStyle = '#3B2A1E'; ctx.fillText(s.label, x + 13, pad.t + 11); x += ctx.measureText(s.label).width + 26; });
+      let x = pad.l + 6; series.forEach(s => { if (!s.label) return; ctx.fillStyle = s.color; ctx.fillRect(x, pad.t + 2, 10, 10); ctx.fillStyle = '#1C1917'; ctx.fillText(s.label, x + 13, pad.t + 11); x += ctx.measureText(s.label).width + 26; });
     }
   };
 
@@ -131,8 +131,8 @@
       const tip = MFA.$(`[data-flowtip="${this.labId}"]`);
       if (tip) {
         tip.innerHTML = now
-          ? `👉 <b>${tr('下一步', 'Next')}：${tr(MFA.STEPS.find(x => x[0] === now)[1], MFA.STEPS.find(x => x[0] === now)[2])}</b>　${MFA.L(TIPS[now])} <button type="button" class="btn sm dark">${tr('帶我去', 'Take me there')}</button><span class="small">　${tr('（上面六格是探究進度，可以直接點）', '(the six boxes above show your progress; tap any of them)')}</span>`
-          : `🎉 <b>${tr('這個問題完成了！', 'Inquiry complete!')}</b> ${tr('在「探究問題」的下拉選單換一題，或到下一個實驗室。', 'Pick another question from the drop-down, or move on to the next lab.')}`;
+          ? `<b>${tr('下一步', 'Next')}：${tr(MFA.STEPS.find(x => x[0] === now)[1], MFA.STEPS.find(x => x[0] === now)[2])}</b>　${MFA.L(TIPS[now])} <button type="button" class="btn sm dark">${tr('帶我去', 'Take me there')}</button><span class="small">　${tr('（上面六格是探究進度，可以直接點）', '(the six boxes above show your progress; tap any of them)')}</span>`
+          : `<b>${tr('這個問題完成了！', 'Inquiry complete!')}</b> ${tr('在「探究問題」的下拉選單換一題，或到下一個實驗室。', 'Pick another question from the drop-down, or move on to the next lab.')}`;
         const b = MFA.$('button', tip); if (b) b.onclick = () => this.go(now);
       }
     }
@@ -157,7 +157,7 @@
       return `<div class="card inq" id="inq-${this.labId}">
         <span class="sec-label">${tr('探究問題', 'Inquiry')}</span>
         ${this.qs.length > 1 ? `<select class="inq-sel">${this.qs.map((q, i) => `<option value="${i}" ${i === this.st.qi ? 'selected' : ''}>${tr('問題', 'Q')}${i + 1}：${MFA.esc(MFA.L(q.text))}</option>`).join('')}</select>` : ''}
-        <p class="q" style="margin-top:8px">❓ ${MFA.esc(MFA.L(this.q.text))}</p>
+        <p class="q" style="margin-top:8px">${MFA.esc(MFA.L(this.q.text))}</p>
         <div class="small">${tr('先寫下你的預測，再動手改變「', 'Predict first, then change “')}${MFA.esc(MFA.L(this.q.varName))}${tr('」、其他條件保持不變，訓練並比較。', '” while keeping everything else the same, train, and compare.')}</div>
         <div class="opts">${this.options().map(o => `<label class="${this.st.pred[this.q.id] === o.v ? 'on' : ''}"><input type="radio" name="pred-${this.labId}" value="${o.v}" ${this.st.pred[this.q.id] === o.v ? 'checked' : ''}> ${MFA.esc(o.label)}</label>`).join('')}</div>
         <div class="verdict-box"></div></div>`;
@@ -179,19 +179,19 @@
       const fv = q.fmtVar || (v => v), fm = q.fmtMetric || (v => MFA.fmt(v));
       const vn = MFA.L(q.varName), mn = MFA.L(q.metricName);
       if (runs.length >= 2) this.flow.mark('compare');
-      if (!pred) { box.innerHTML = `<div class="verdict wait">👆 ${tr('先選一個預測（上面三個選項之一），比較結果和解釋才會出現在這裡。', 'Pick a prediction above first; the comparison and explanation will appear here.')}</div>`; return; }
+      if (!pred) { box.innerHTML = `<div class="verdict wait">${tr('先選一個預測（上面三個選項之一），比較結果和解釋才會出現在這裡。', 'Pick a prediction above first; the comparison and explanation will appear here.')}</div>`; return; }
       let a = null, b = null;
       if (q.kind === 'cat') {
         const latest = {}; runs.forEach(r => { latest[String(r.params[q.var])] = r; });
         const keys = Object.keys(latest).filter(k => q.options.some(o => String(o.v) === k));
-        if (keys.length < 2) { box.innerHTML = `<div class="verdict wait">🔬 ${tr(`請至少用兩種「${vn}」各訓練一次（目前：${keys.map(k => fv(k)).join('、') || '尚無'}）。`, `Train at least once with two different “${vn}” settings (so far: ${keys.map(k => fv(k)).join(', ') || 'none'}).`)}</div>`; return; }
+        if (keys.length < 2) { box.innerHTML = `<div class="verdict wait">${tr(`請至少用兩種「${vn}」各訓練一次（目前：${keys.map(k => fv(k)).join('、') || '尚無'}）。`, `Train at least once with two different “${vn}” settings (so far: ${keys.map(k => fv(k)).join(', ') || 'none'}).`)}</div>`; return; }
         const rs = keys.map(k => latest[k]);
         rs.sort((x, y) => (q.better === 'low' ? x.metrics[q.metric] - y.metrics[q.metric] : y.metrics[q.metric] - x.metrics[q.metric]));
         const best = String(rs[0].params[q.var]);
         const ok = best === pred;
         const others = this.otherDiffs(rs[0], rs[1], q.var);
         box.innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}">
-          <b>${ok ? tr('✅ 預測正確！', '✅ Your prediction matched!') : tr('🤔 和預測不同，這正是學習的好機會。', '🤔 Different from your prediction — a great learning moment.')}</b><br>
+          <b>${ok ? tr('預測正確！', 'Your prediction matched!') : tr('和預測不同，這正是學習的好機會。', 'Different from your prediction — a great learning moment.')}</b><br>
           ${rs.map(r => `${MFA.esc(fv(r.params[q.var]))}：${mn} = <b>${fm(r.metrics[q.metric])}</b>`).join('<br>')}
           ${others}
           <details class="more" open><summary>${tr('為什麼？', 'Why?')}</summary>${MFA.L(q.why)}</details></div>`;
@@ -199,7 +199,7 @@
       }
       // numeric direction question: compare the latest run with the latest earlier run that used a different value
       for (let i = runs.length - 1; i >= 0 && !b; i--) { if (!a) { a = runs[i]; continue; } if (runs[i].params[q.var] !== a.params[q.var]) b = runs[i]; }
-      if (!a || !b) { box.innerHTML = `<div class="verdict wait">🔬 ${tr(`訓練一次後，只改變「${vn}」再訓練一次，就能比較。`, `Train once, then change only “${vn}” and train again to compare.`)}</div>`; return; }
+      if (!a || !b) { box.innerHTML = `<div class="verdict wait">${tr(`訓練一次後，只改變「${vn}」再訓練一次，就能比較。`, `Train once, then change only “${vn}” and train again to compare.`)}</div>`; return; }
       let lo = a, hi = b; if (+a.params[q.var] > +b.params[q.var]) { lo = b; hi = a; }
       const d = hi.metrics[q.metric] - lo.metrics[q.metric];
       const tol = q.tol != null ? q.tol : 0.02;
@@ -207,7 +207,7 @@
       const ok = dir === pred;
       const word = { up: tr('上升', 'went up'), down: tr('下降', 'went down'), same: tr('差不多不變', 'stayed about the same') }[dir];
       box.innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}">
-        <b>${ok ? tr('✅ 預測正確！', '✅ Your prediction matched!') : tr('🤔 結果和預測不同。', '🤔 The result differs from your prediction.')}</b><br>
+        <b>${ok ? tr('預測正確！', 'Your prediction matched!') : tr('結果和預測不同。', 'The result differs from your prediction.')}</b><br>
         ${tr(`當「${vn}」從 <b>${fv(lo.params[q.var])}</b> 變成 <b>${fv(hi.params[q.var])}</b>，「${mn}」從 <b>${fm(lo.metrics[q.metric])}</b> 變成 <b>${fm(hi.metrics[q.metric])}</b>：${word}。`,
           `When “${vn}” went from <b>${fv(lo.params[q.var])}</b> to <b>${fv(hi.params[q.var])}</b>, “${mn}” went from <b>${fm(lo.metrics[q.metric])}</b> to <b>${fm(hi.metrics[q.metric])}</b>: it ${word}.`)}
         ${this.otherDiffs(lo, hi, q.var)}
@@ -231,19 +231,19 @@
       if (pts.length >= 3) {
         const ds = pts.slice(1).map((r, i) => r.metrics[q.metric] - pts[i].metrics[q.metric]).filter(x => Math.abs(x) > tol);
         const mono = ds.length && (ds.every(x => x > 0) || ds.every(x => x < 0));
-        trend = `<div style="margin-top:6px">📈 <b>${tr('趨勢', 'Trend')}</b>：${pts.map(r => `${MFA.esc(fv(r.params[q.var]))} → <b>${fm(r.metrics[q.metric])}</b>`).join('｜')}<br>
+        trend = `<div style="margin-top:6px"><b>${tr('趨勢', 'Trend')}</b>：${pts.map(r => `${MFA.esc(fv(r.params[q.var]))} → <b>${fm(r.metrics[q.metric])}</b>`).join('｜')}<br>
           ${mono ? tr('多個數值的方向一致，結論更可信。', 'The direction is consistent across several values, so the conclusion is more trustworthy.') : tr('方向不完全一致：可能有最佳值在中間，或是隨機性造成的波動。', 'The direction is not consistent: there may be a sweet spot in the middle, or it is random variation.')}</div>`;
-      } else trend = `<div style="margin-top:6px">🔁 ${tr(`想更確定？保持其他設定不變，再試第三個「${vn}」值，看看趨勢是否一致。`, `Want to be surer? Keep everything else fixed and try a third “${vn}” value to see if the trend holds.`)}</div>`;
+      } else trend = `<div style="margin-top:6px">${tr(`想更確定？保持其他設定不變，再試第三個「${vn}」值，看看趨勢是否一致。`, `Want to be surer? Keep everything else fixed and try a third “${vn}” value to see if the trend holds.`)}</div>`;
       const predWord = { up: tr('上升', 'go up'), down: tr('下降', 'go down'), same: tr('差不多不變', 'stay the same') }[pred];
-      const reflect = ok ? '' : `<div style="margin-top:6px">💭 ${tr(`你原本預測會「${predWord}」。對照下面的「為什麼？」，想想哪一步推理和實際結果不同。`, `You predicted it would ${predWord}. Compare with “Why?” below and find which step of your reasoning differed.`)}</div>`;
-      return `<div class="explain-box"><b>🧠 ${tr('解釋', 'Explanation')}</b>：${tr(`在這次實驗中，改變「${vn}」對「${mn}」${size}${relTxt}。`, `In this experiment, changing “${vn}” ${size} on “${mn}”${relTxt}.`)}
+      const reflect = ok ? '' : `<div style="margin-top:6px">${tr(`你原本預測會「${predWord}」。對照下面的「為什麼？」，想想哪一步推理和實際結果不同。`, `You predicted it would ${predWord}. Compare with “Why?” below and find which step of your reasoning differed.`)}</div>`;
+      return `<div class="explain-box"><b>${tr('解釋', 'Explanation')}</b>：${tr(`在這次實驗中，改變「${vn}」對「${mn}」${size}${relTxt}。`, `In this experiment, changing “${vn}” ${size} on “${mn}”${relTxt}.`)}
         ${reflect}${trend}
         <div class="small" style="margin-top:4px">${tr('隨機性會讓結果有些微差異；多做幾次更可靠。', 'Randomness causes small differences; repeating runs makes conclusions more reliable.')}</div></div>`;
     }
     otherDiffs(r1, r2, v) {
       const ks = Object.keys(r1.params).filter(k => k !== v && k[0] !== '_' && String(r1.params[k]) !== String(r2.params[k]));
-      if (!ks.length) return `<div class="small" style="margin-top:4px">✔ ${tr('控制變因做得好：只有這一個條件改變。', 'Good control: only this one setting changed.')}</div>`;
-      return `<div class="warn" style="margin-top:4px">⚠ ${tr('控制變因提醒：除了這個條件，', 'Control-variable warning: besides this setting, ')}<span class="mono">${ks.join(', ')}</span>${tr(' 也改變了，結論可能不可靠。', ' also changed, so the conclusion may not be reliable.')}</div>`;
+      if (!ks.length) return `<div class="small" style="margin-top:4px">✓ ${tr('控制變因做得好：只有這一個條件改變。', 'Good control: only this one setting changed.')}</div>`;
+      return `<div class="warn" style="margin-top:4px">${tr('控制變因提醒：除了這個條件，', 'Control-variable warning: besides this setting, ')}<span class="mono">${ks.join(', ')}</span>${tr(' 也改變了，結論可能不可靠。', ' also changed, so the conclusion may not be reliable.')}</div>`;
     }
   };
 
@@ -270,7 +270,7 @@
     html(title) {
       return `<div class="card"><span class="sec-label">${tr('程式碼判讀', 'Code reading')}</span>
         <div class="small">${title || tr('左邊的設定會同步改寫這段 Python（scikit-learn / PyTorch 風格）。被改到的行會變色；點任一行看說明。不需要會寫程式，重點是看懂。', 'Your settings rewrite this Python (scikit-learn / PyTorch style) live. Changed lines light up; tap any line for an explanation. No coding needed — the goal is to read and understand.')}</div>
-        <div class="code" id="code-${this.id}"></div><div class="code-explain" id="codex-${this.id}">${tr('👆 點一行程式碼，看它在做什麼。', '👆 Tap a line to see what it does.')}</div></div>`;
+        <div class="code" id="code-${this.id}"></div><div class="code-explain" id="codex-${this.id}">${tr('點一行程式碼，看它在做什麼。', 'Tap a line to see what it does.')}</div></div>`;
     }
     set(lines) {
       this.lines = lines;
@@ -286,7 +286,7 @@
   MFA.py = (c, zh, en) => ({ c, e: zh ? [zh, en] : null });
 
   // ---------- hints ----------
-  MFA.hintHtml = id => `<div class="hint" id="hint-${id}"><b>💡 ${tr('提示', 'Hints')}</b><div class="hint-body small">${tr('開始實驗後，這裡會依你的結果給建議。', 'Once you start, suggestions based on your results appear here.')}</div></div>`;
+  MFA.hintHtml = id => `<div class="hint" id="hint-${id}"><b>${tr('提示', 'Hints')}</b><div class="hint-body small">${tr('開始實驗後，這裡會依你的結果給建議。', 'Once you start, suggestions based on your results appear here.')}</div></div>`;
   MFA.setHints = function (id, list) {
     const el = MFA.$(`#hint-${id} .hint-body`); if (!el) return;
     MFA.store['_hints_' + id] = list;
@@ -318,10 +318,24 @@
     const sibs = Object.values(MFA.labs).filter(l => l.stage === lab.stage);
     return `<div class="labhead st${lab.stage}" style="border:2px solid transparent">
       <div class="kicker">STAGE 0${lab.stage} · ${MFA.esc(MFA.L(st.name))}</div>
-      <h1>${lab.icon || ''} ${MFA.esc(MFA.L(lab.title))}</h1>
+      <h1>${MFA.esc(MFA.L(lab.title))}</h1>
       <div>${MFA.L(lab.intro)}</div>
-      <div class="labtabs">${sibs.map(l => `<a href="#${l.id}" class="${l.id === lab.id ? 'on' : ''}">${l.icon || ''} ${MFA.esc(MFA.L(l.short || l.title))}</a>`).join('')}</div>${extra}</div>`;
+      <div class="labtabs">${sibs.map(l => `<a href="#${l.id}" class="${l.id === lab.id ? 'on' : ''}">${MFA.esc(MFA.L(l.short || l.title))}</a>`).join('')}</div>${extra}</div>`;
   };
+
+  // minimal line icons (stroke = currentColor)
+  const ICONS = {
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/>',
+    play: '<path d="M7 5l12 7-12 7V5z"/>',
+    share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+  MFA.icon = (n, size = 18) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
   // ---------- router ----------
   MFA.pages = {};
@@ -336,7 +350,7 @@
     try {
       if (lab) { MFA.logEvent(route, 'open'); lab.render(main); if (MFA.enhance) MFA.enhance(main, lab); }
       else (MFA.pages[route] || MFA.pages.home)(main);
-    } catch (e) { console.error(e); main.innerHTML = `<div class="card">⚠ ${MFA.esc(e.message)}</div>`; }
+    } catch (e) { console.error(e); main.innerHTML = `<div class="card">${MFA.esc(e.message)}</div>`; }
     MFA.renderChrome();
     MFA.refreshNav();
   };
@@ -346,15 +360,15 @@
     const out = [{ grp: tr('開始', 'Start') }, { id: 'home', label: tr('首頁', 'Home') }];
     [1, 2, 3, 4].forEach(s => {
       out.push({ grp: `0${s} ${MFA.L(MFA.STAGES[s].name)}`, color: `var(--s${s})` });
-      Object.values(MFA.labs).filter(l => l.stage === s).forEach(l => out.push({ id: l.id, label: `${l.icon || ''} ${MFA.L(l.title)}`, lab: true }));
+      Object.values(MFA.labs).filter(l => l.stage === s).forEach(l => out.push({ id: l.id, label: MFA.L(l.title), lab: true }));
     });
-    out.push({ grp: tr('其他', 'More') }, { id: 'map', label: tr('🗺️ 學習地圖', '🗺️ Learning map') }, { id: 'test', label: tr('📝 前測／後測', '📝 Pre/post test') }, { id: 'teacher', label: tr('🏫 教師／課堂使用說明', '🏫 For teachers') }, { id: 'about', label: tr('ℹ️ 關於本作品', 'ℹ️ About') });
+    out.push({ grp: tr('其他', 'More') }, { id: 'map', label: tr('學習地圖', 'Learning map') }, { id: 'test', label: tr('前測／後測', 'Pre/post test') }, { id: 'teacher', label: tr('教師／課堂使用說明', 'For teachers') }, { id: 'about', label: tr('ℹ️ 關於本作品', 'ℹ️ About') });
     return out;
   };
   MFA.refreshNav = function () {
     const nav = MFA.$('#drawer nav'); if (!nav) return;
     const route = (location.hash.replace(/^#\/?/, '') || 'home');
-    nav.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--brown)">My First AI</b><button class="iconbtn" id="closeDrawer">✕</button></div>` +
+    nav.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--brown)">My First AI</b><button class="iconbtn" id="closeDrawer" aria-label="close">${MFA.icon('x')}</button></div>` +
       MFA.navItems().map(it => it.grp ? `<div class="grp" style="color:${it.color || 'var(--muted)'}">${MFA.esc(it.grp)}</div>` :
         `<a href="#${it.id}" class="${route === it.id ? 'on' : ''} ${it.lab && MFA.progress[it.id] && MFA.progress[it.id].doneAt ? 'navdone' : ''}">${MFA.esc(it.label)}</a>`).join('');
     MFA.$('#closeDrawer').onclick = () => MFA.$('#drawer').classList.remove('open');
@@ -362,8 +376,8 @@
   };
   MFA.renderChrome = function () {
     MFA.$('#langBtn').textContent = MFA.lang === 'en' ? '中文' : 'EN';
-    MFA.$('#menuBtn').textContent = tr('☰ 實驗室', '☰ Labs');
-    MFA.$('#fab').innerHTML = `🤖<span class="fab-t"> ${tr('AI 助教', 'AI tutor')}</span>`; MFA.$('#fab').setAttribute('aria-label', tr('AI 助教', 'AI tutor'));
+    MFA.$('#menuBtn').innerHTML = MFA.icon('menu') + `<span>${tr('實驗室', 'Labs')}</span>`;
+    MFA.$('#fab').innerHTML = MFA.icon('chat', 20) + `<span class="fab-t">${tr('AI 助教', 'AI tutor')}</span>`; MFA.$('#fab').setAttribute('aria-label', tr('AI 助教', 'AI tutor'));
     MFA.$('footer').innerHTML = `<div class="disclaimer">${tr('本作品為創意構想之原型，平台功能持續開發中，教育成效尚待實作驗證。', 'This is a prototype of a creative concept. Features are still in development and educational effectiveness has not yet been verified.')}</div>
       <div>${tr('團隊：原力覺醒 · 2026 年電機資訊學院專題暨創意構想競賽（微星盃）', 'Team: 原力覺醒 (Force Awakens) · 2026 EECS Project & Creative Concept Competition')}</div>
       <div>${tr('所有模型都在你的瀏覽器裡真實訓練，不會上傳任何資料。', 'Every model is trained for real inside your browser; no data is uploaded.')}</div>

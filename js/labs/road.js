@@ -44,7 +44,7 @@
     el.innerHTML = s.cells.map((c, i) => {
       const x = i % W, y = Math.floor(i / W); const q = s.Q[i]; const m = Math.max(...q); const touched = q.some(v => v !== 0);
       const cls = ['c', c === 1 ? 'wall' : c === 2 ? 'trap' : c === 3 ? 'goal' : '', (x === s.start[0] && y === s.start[1]) ? 'start' : '', pathSet.has(i) ? 'path' : '', s.sel === i ? 'sel' : ''].join(' ');
-      const bg = c === 0 && touched ? `background:${m >= 0 ? MFA.hexA('#287A6A', 0.12 + 0.5 * m / maxAbs) : MFA.hexA('#B95535', 0.08 + 0.35 * Math.min(1, -m / maxAbs))}` : '';
+      const bg = c === 0 && touched ? `background:${m >= 0 ? MFA.hexA('#287A6A', 0.12 + 0.5 * m / maxAbs) : MFA.hexA('#B91C1C', 0.08 + 0.35 * Math.min(1, -m / maxAbs))}` : '';
       let inner = c === 1 ? '🧱' : c === 2 ? '🕳️' : c === 3 ? '🏁' : '';
       if (c === 0 && touched) inner = `<span class="arr">${ML.ARROWS[ML.argmax(q)]}</span><span class="qv">${fmt(m, 1)}</span>`;
       if (x === s.start[0] && y === s.start[1] && !s.agent) inner += '<span class="ag" style="opacity:.5">🚗</span>';
@@ -72,7 +72,7 @@
     const s = S(); const n = s.epRet.length; const k = 20;
     const smooth = s.epRet.map((_, i) => ML.mean(s.epRet.slice(Math.max(0, i - k + 1), i + 1)));
     const succ = s.epGoal.map((_, i) => ML.mean(s.epGoal.slice(Math.max(0, i - k + 1), i + 1)));
-    MFA.lineChart($('#rd-ret'), [{ data: s.epRet, color: '#EADBC8' }, { data: smooth, color: '#C47757', label: tr('每回合總獎勵（平滑）', 'Return per episode (smoothed)') }], { xLabel: tr('回合', 'episode') });
+    MFA.lineChart($('#rd-ret'), [{ data: s.epRet, color: '#E7E5E4' }, { data: smooth, color: '#C2410C', label: tr('每回合總獎勵（平滑）', 'Return per episode (smoothed)') }], { xLabel: tr('回合', 'episode') });
     $('#rd-stats').innerHTML = `
       <div class="stat"><div class="k">${tr('已訓練回合', 'Episodes')}</div><div class="n">${n}</div></div>
       <div class="stat"><div class="k">${tr('近 20 回合抵達率', 'Reach rate (last 20)')}</div><div class="n">${n ? pct(succ[n - 1]) : '–'}</div></div>

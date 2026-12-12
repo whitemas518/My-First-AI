@@ -41,20 +41,20 @@
     const maxW = Math.max(0.5, ...m.W.flat(2).map(Math.abs));
     m.W.forEach((Wl, l) => Wl.forEach((row, o) => row.forEach((w, i) => {
       const [x1, y1] = pos[l][i], [x2, y2] = pos[l + 1][o];
-      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${w >= 0 ? '#38668C' : '#C47757'}" stroke-width="${(0.6 + 5 * Math.abs(w) / maxW).toFixed(2)}" stroke-opacity="0.75"/>`;
-      if (m.W.length === 1 || row.length <= 2) { const t = 0.32; svg += `<text x="${x1 + (x2 - x1) * t}" y="${y1 + (y2 - y1) * t - 4}" font-size="10" fill="#3B2A1E">${fmt(w, 2)}</text>`; }
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${w >= 0 ? '#38668C' : '#C2410C'}" stroke-width="${(0.6 + 5 * Math.abs(w) / maxW).toFixed(2)}" stroke-opacity="0.75"/>`;
+      if (m.W.length === 1 || row.length <= 2) { const t = 0.32; svg += `<text x="${x1 + (x2 - x1) * t}" y="${y1 + (y2 - y1) * t - 4}" font-size="10" fill="#1C1917">${fmt(w, 2)}</text>`; }
     })));
     const inNames = [tr('降雨', 'rain'), tr('雲量', 'cloud')];
     pos.forEach((ly, l) => ly.forEach(([x, y], j) => {
       const a = f.as[l][j]; const isOut = l === pos.length - 1; const isIn = l === 0;
-      const fill = isOut ? MFA.hexA('#C47757', 0.15 + 0.85 * a) : isIn ? '#FAEDDD' : MFA.hexA('#70538D', 0.15 + 0.7 * Math.min(1, Math.abs(a)));
-      svg += `<circle cx="${x}" cy="${y}" r="${isOut ? 22 : 17}" fill="${fill}" stroke="#704F34" stroke-width="1.5"/>`;
-      svg += `<text x="${x}" y="${y + 4}" font-size="11" text-anchor="middle" fill="#3B2A1E" font-weight="700">${isOut ? pct(a) : fmt(a, 2)}</text>`;
-      if (isIn) svg += `<text x="${x}" y="${y - 22}" font-size="11" text-anchor="middle" fill="#704F34">${inNames[j]}</text>`;
-      if (isOut) svg += `<text x="${x}" y="${y - 28}" font-size="11" text-anchor="middle" fill="#704F34">☂️ ${tr('帶傘機率', 'P(umbrella)')}</text>`;
-      if (!isIn && !isOut) svg += `<text x="${x}" y="${y + 30}" font-size="9" text-anchor="middle" fill="#8A7462">b=${fmt(m.b[l - 1][j], 2)}</text>`;
+      const fill = isOut ? MFA.hexA('#C2410C', 0.15 + 0.85 * a) : isIn ? '#F5F5F4' : MFA.hexA('#70538D', 0.15 + 0.7 * Math.min(1, Math.abs(a)));
+      svg += `<circle cx="${x}" cy="${y}" r="${isOut ? 22 : 17}" fill="${fill}" stroke="#57534E" stroke-width="1.5"/>`;
+      svg += `<text x="${x}" y="${y + 4}" font-size="11" text-anchor="middle" fill="#1C1917" font-weight="700">${isOut ? pct(a) : fmt(a, 2)}</text>`;
+      if (isIn) svg += `<text x="${x}" y="${y - 22}" font-size="11" text-anchor="middle" fill="#57534E">${inNames[j]}</text>`;
+      if (isOut) svg += `<text x="${x}" y="${y - 28}" font-size="11" text-anchor="middle" fill="#57534E">☂️ ${tr('帶傘機率', 'P(umbrella)')}</text>`;
+      if (!isIn && !isOut) svg += `<text x="${x}" y="${y + 30}" font-size="9" text-anchor="middle" fill="#78716C">b=${fmt(m.b[l - 1][j], 2)}</text>`;
     }));
-    if (m.W.length === 1) svg += `<text x="${pos[1][0][0]}" y="${pos[1][0][1] + 38}" font-size="10" text-anchor="middle" fill="#8A7462">b=${fmt(m.b[0][0], 2)}</text>`;
+    if (m.W.length === 1) svg += `<text x="${pos[1][0][0]}" y="${pos[1][0][1] + 38}" font-size="10" text-anchor="middle" fill="#78716C">b=${fmt(m.b[0][0], 2)}</text>`;
     svg += '</svg>';
     el.innerHTML = svg;
     const p = f.as[f.as.length - 1][0];
@@ -68,13 +68,13 @@
       const p = m.predict(toX(u * 100, v * 100))[0];
       return p > 0.5 ? MFA.hexA('#38668C', 0.08 + 0.3 * (p - 0.5) * 2) : MFA.hexA('#E39B3A', 0.08 + 0.3 * (0.5 - p) * 2);
     });
-    ctx.strokeStyle = '#8A7462'; ctx.strokeRect(pad.l, pad.t, pw, ph);
-    ctx.fillStyle = '#704F34'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(tr('降雨機率 % →', 'Chance of rain % →'), pad.l + 4, h - 8);
+    ctx.strokeStyle = '#78716C'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+    ctx.fillStyle = '#57534E'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(tr('降雨機率 % →', 'Chance of rain % →'), pad.l + 4, h - 8);
     ctx.save(); ctx.translate(12, pad.t + ph - 4); ctx.rotate(-Math.PI / 2); ctx.fillText(tr('雲量 % →', 'Cloud cover % →'), 0, 0); ctx.restore();
     s.data.forEach(d => {
       const x = pad.l + d.r / 100 * pw, y = pad.t + (1 - d.c / 100) * ph;
       ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = d.y ? '#38668C' : '#E39B3A'; ctx.fill();
-      if ((m.predict(toX(d.r, d.c))[0] > 0.5 ? 1 : 0) !== d.y) { ctx.strokeStyle = '#B95535'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); }
+      if ((m.predict(toX(d.r, d.c))[0] > 0.5 ? 1 : 0) !== d.y) { ctx.strokeStyle = '#B91C1C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); }
     });
     const tx = pad.l + s.today[0] / 100 * pw, ty = pad.t + (1 - s.today[1] / 100) * ph;
     ctx.font = '18px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⭐', tx, ty); ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
@@ -122,7 +122,7 @@ ${w.map((wi, i) => `   w_${names[i]}: ${fmt(wi, 3)} → ${fmt(w2[i], 3)}`).join(
     refresh();
   }
   function meanLoss(s) { return ML.mean(s.data.map(d => s.model.lossOf(s.model.predict(toX(d.r, d.c)), [d.y]))); }
-  function calcBox() { const s = S(); const el = $('#um-calc'); if (el) el.textContent = s.lastCalc || tr('按「🔬 單一樣本更新一步」，看一次完整的「前向 → 損失 → 梯度 → 更新」計算。', 'Press “🔬 One-sample step” to see a full forward → loss → gradient → update calculation with real numbers.'); }
+  function calcBox() { const s = S(); const el = $('#um-calc'); if (el) el.textContent = s.lastCalc || tr('按「單一樣本更新一步」，看一次完整的「前向 → 損失 → 梯度 → 更新」計算。', 'Press “One-sample step” to see a full forward → loss → gradient → update calculation with real numbers.'); }
   function replayUI() {
     const s = S(); const el = $('#um-replay'); if (!el) return;
     const n = s.snaps.length - 1;
@@ -151,7 +151,7 @@ ${w.map((wi, i) => `   w_${names[i]}: ${fmt(wi, 3)} → ${fmt(w2[i], 3)}`).join(
   }
   function hints() {
     const s = S(); const h = []; const a = acc(s); const l = s.loss;
-    if (!l.length) h.push(['先試試「🔬 單一樣本更新一步」，看懂一次更新，再按「▶ 訓練」。', 'Try “🔬 One-sample step” to understand one update, then press ▶ Train.']);
+    if (!l.length) h.push(['先試試「單一樣本更新一步」，看懂一次更新，再按「▶ 訓練」。', 'Try “One-sample step” to understand one update, then press ▶ Train.']);
     if (l.length > 20 && s.p.who === 'mei' && !s.p.hidden && a < 0.85) h.push(['單一神經元只能畫一條直線。小美的規則是「下雨或大太陽」，需要彎曲的邊界——加入隱藏層試試！', 'A single neuron can only draw a straight line. Mei’s rule (“rain OR strong sun”) needs a curved boundary — add a hidden layer!']);
     if (l.length > 10 && l[l.length - 1] > l[0] * 0.98 && s.p.lr < 0.05) h.push(['Loss 幾乎沒變：學習率太小了。', 'Loss barely moved: the learning rate is too small.']);
     if (l.length > 10 && s.p.lr > 3) h.push(['學習率很大，Loss 可能忽上忽下。', 'Large learning rate: Loss may jump around.']);
@@ -207,7 +207,7 @@ ${w.map((wi, i) => `   w_${names[i]}: ${fmt(wi, 3)} → ${fmt(w2[i], 3)}`).join(
           <div class="ctl"><div class="lbl">${tr('激活函數', 'Activation')}</div>${MFA.seg('um-act', [['tanh', 'tanh'], ['relu', 'ReLU'], ['sigmoid', 'sigmoid']], s.p.act)}</div>
           ${MFA.slider('um-lr', tr('學習率', 'Learning rate'), 0.01, 5, 0.01, s.p.lr)}
           ${MFA.slider('um-ep', tr('訓練回合', 'Epochs'), 10, 2000, 10, s.p.epochs)}
-          <div class="btns"><button class="btn go" id="um-train">▶ ${tr('訓練', 'Train')}</button><button class="btn dark" id="um-one">🔬 ${tr('單一樣本更新一步', 'One-sample step')}</button><button class="btn sm" id="um-reset">↺ ${tr('重設權重', 'Reset weights')}</button></div>
+          <div class="btns"><button class="btn go" id="um-train">▶ ${tr('訓練', 'Train')}</button><button class="btn dark" id="um-one">${tr('單一樣本更新一步', 'One-sample step')}</button><button class="btn sm" id="um-reset">↺ ${tr('重設權重', 'Reset weights')}</button></div>
         </div></div>
         <div>
           <div class="card net"><span class="sec-label">${tr('神經網路（即時權重）', 'The network (live weights)')}</span>

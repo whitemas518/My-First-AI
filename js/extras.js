@@ -58,7 +58,7 @@
     const res = ms.map(c => { const d = valOf(b, c) - valOf(a, c); const arrow = Math.abs(d) < 1e-9 ? '＝' : d > 0 ? '↑' : '↓'; return `${lbl(c)} ${show(a, c)} → <b>${show(b, c)}</b> ${arrow}`; }).join(tr('；', '; '));
     let txt = ps.length ? tr(`你把 ${changed}。`, `You changed ${changed}. `) : tr('兩次設定完全相同（重複實驗可以看出隨機性的影響）。', 'Both runs used identical settings (repeating shows the effect of randomness). ');
     txt += tr(`結果：${res}。`, `Result: ${res}.`);
-    if (ps.length > 1) txt += `<br><span class="warn">⚠ ${tr('同時改了不只一個條件，無法確定是哪一個造成差異。', 'More than one setting changed, so you cannot tell which caused the difference.')}</span>`;
+    if (ps.length > 1) txt += `<br><span class="warn">${tr('同時改了不只一個條件，無法確定是哪一個造成差異。', 'More than one setting changed, so you cannot tell which caused the difference.')}</span>`;
     return txt;
   }
   MFA.renderHistory = function (el, id, runs, cols) {
@@ -67,7 +67,7 @@
     if (!st.sel || st.sel.some(x => !runs.find(r => r.id === x)) || runs.length !== st.seen) st.sel = runs.slice(-2).map(r => r.id);
     const isNew = runs.length > st.seen; st.seen = runs.length;
     const last = runs[runs.length - 1], prev = runs[runs.length - 2];
-    const auto = prev ? `<div class="verdict ok" style="margin:0 0 8px">🆕 <b>${tr(`第 ${last.id} 次 vs 第 ${prev.id} 次`, `Run ${last.id} vs run ${prev.id}`)}</b>：${sentence(prev, last, cols)}</div>`
+    const auto = prev ? `<div class="verdict ok" style="margin:0 0 8px"><b>${tr(`第 ${last.id} 次 vs 第 ${prev.id} 次`, `Run ${last.id} vs run ${prev.id}`)}</b>：${sentence(prev, last, cols)}</div>`
       : `<div class="verdict wait" style="margin:0 0 8px">${tr('這是第一次訓練。改變一個設定再訓練一次，這裡會自動用文字比較兩次結果。', 'This is your first run. Change one setting and train again; a written comparison will appear here.')}</div>`;
     const table = `<div class="scroll-x"><table class="t"><tr><th>${tr('比較', 'Pick')}</th><th>#</th>${cols.map(c => `<th>${esc(lbl(c))}</th>`).join('')}</tr>
       ${runs.slice().reverse().map(r => `<tr><td><input type="checkbox" data-run="${r.id}" ${st.sel.includes(r.id) ? 'checked' : ''}></td><td>${r.id}</td>${cols.map(c => { const v = valOf(r, c); return `<td>${c.f ? c.f(v) : esc(v)}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
@@ -75,16 +75,16 @@
     let cmp = '';
     if (pair.length === 2) {
       const [a, b] = pair;
-      cmp = `<div class="card" style="margin:10px 0 0;background:var(--bg)"><b>⚖️ ${tr(`並排比較：第 ${a.id} 次 vs 第 ${b.id} 次`, `Side by side: run ${a.id} vs run ${b.id}`)}</b>
+      cmp = `<div class="card" style="margin:10px 0 0;background:var(--bg)"><b>${tr(`並排比較：第 ${a.id} 次 vs 第 ${b.id} 次`, `Side by side: run ${a.id} vs run ${b.id}`)}</b>
         <div class="scroll-x"><table class="t"><tr><th></th><th>#${a.id}</th><th>#${b.id}</th></tr>
         ${cols.map(c => { const d = show(a, c) !== show(b, c); const va = valOf(a, c), vb = valOf(b, c);
           const bar = c.m && typeof va === 'number' && typeof vb === 'number' && va >= 0 && vb >= 0 ? (() => { const mx = Math.max(va, vb, 1e-9); return v => `<div style="height:6px;border-radius:3px;background:var(--terra);width:${(v / mx * 100).toFixed(0)}%;margin-top:2px"></div>`; })() : null;
-          return `<tr style="${d ? 'background:#FFF3E3;font-weight:700' : ''}"><td>${esc(lbl(c))}${c.m ? ' 📊' : ''}</td><td>${c.f ? c.f(va) : esc(va)}${bar ? bar(va) : ''}</td><td>${c.f ? c.f(vb) : esc(vb)}${bar ? bar(vb) : ''}</td></tr>`; }).join('')}</table></div>
+          return `<tr style="${d ? 'background:#FFF3E3;font-weight:700' : ''}"><td>${esc(lbl(c))}${c.m ? ' ' : ''}</td><td>${c.f ? c.f(va) : esc(va)}${bar ? bar(va) : ''}</td><td>${c.f ? c.f(vb) : esc(vb)}${bar ? bar(vb) : ''}</td></tr>`; }).join('')}</table></div>
         ${a.curve && b.curve ? `<canvas class="cmp-curve" style="margin-top:8px"></canvas><div class="small">${tr('兩次訓練過程的曲線疊在一起比較', 'Training curves of both runs overlaid')}（${esc(L(b.curveName || 'Loss'))}）</div>` : ''}
-        <div class="small">${tr('淡橘色底＝兩次不同的地方；📊＝結果指標。', 'Orange rows differ between the two runs; 📊 = result metric.')}</div></div>`;
+        <div class="small">${tr('淡橘色底＝兩次不同的地方；＝結果指標。', 'Orange rows differ between the two runs; = result metric.')}</div></div>`;
     } else cmp = `<div class="small" style="margin-top:6px">${tr('勾選任兩次紀錄，就能並排比較。', 'Tick any two runs to compare them side by side.')}</div>`;
-    el.innerHTML = auto + table + cmp + `<div class="btns"><button type="button" class="btn sm share-btn">📤 ${tr('分享這次實驗結果', 'Share this result')}</button></div>`;
-    if (pair.length === 2 && pair[0].curve && pair[1].curve) MFA.lineChart($('.cmp-curve', el), [{ data: pair[0].curve, color: '#38668C', label: '#' + pair[0].id }, { data: pair[1].curve, color: '#C47757', label: '#' + pair[1].id }], { xLabel: tr('訓練進度', 'progress') });
+    el.innerHTML = auto + table + cmp + `<div class="btns"><button type="button" class="btn sm share-btn">${MFA.icon('share', 16)}${tr('分享這次實驗結果', 'Share this result')}</button></div>`;
+    if (pair.length === 2 && pair[0].curve && pair[1].curve) MFA.lineChart($('.cmp-curve', el), [{ data: pair[0].curve, color: '#A8A29E', label: '#' + pair[0].id }, { data: pair[1].curve, color: '#0F766E', label: '#' + pair[1].id }], { xLabel: tr('訓練進度', 'progress') });
     $$('input[data-run]', el).forEach(cb => cb.onchange = () => {
       const x = +cb.dataset.run; st.sel = st.sel.filter(y => y !== x); if (cb.checked) { st.sel.push(x); if (st.sel.length > 2) st.sel.shift(); }
       st.seen = runs.length; MFA.renderHistory(el, id, runs, cols);
@@ -108,7 +108,7 @@
     lines.push(`${tr('自己試試看：', 'Try it: ')}${location.href.split('#')[0]}#${id}`);
     const text = lines.join('\n');
     try { await navigator.clipboard.writeText(text); MFA.toast(tr('已複製實驗摘要，可以貼到 LINE 或報告裡', 'Summary copied — paste it anywhere')); }
-    catch (e) { MFA.modal(`<b>📤 ${tr('實驗摘要', 'Summary')}</b><textarea style="min-height:180px" readonly>${esc(text)}</textarea><div class="small">${tr('自動複製失敗，請手動全選複製。', 'Copy failed — select and copy manually.')}</div>`); }
+    catch (e) { MFA.modal(`<b>${tr('實驗摘要', 'Summary')}</b><textarea style="min-height:180px" readonly>${esc(text)}</textarea><div class="small">${tr('自動複製失敗，請手動全選複製。', 'Copy failed — select and copy manually.')}</div>`); }
   };
   MFA.modal = function (html) {
     let m = $('#mfa-modal'); if (!m) { m = document.createElement('div'); m.id = 'mfa-modal'; m.className = 'modal'; document.body.appendChild(m); }
@@ -146,7 +146,7 @@
     let i = 0; let hi = null;
     let box = $('#tour'); if (!box) { box = document.createElement('div'); box.id = 'tour'; document.body.appendChild(box); }
     const end = (quiet) => { if (hi) hi.classList.remove('tour-hi'); box.className = ''; box.innerHTML = ''; MFA.ls.set('mfa.tour.' + id, '1');
-      if (quiet === true) return; MFA.toast(tr('隨時可以點上方的「🧭 操作導覽」再看一次', 'You can replay this anytime with “🧭 Guided tour” at the top'));
+      if (quiet === true) return; MFA.toast(tr('隨時可以點上方的「操作導覽」再看一次', 'You can replay this anytime with “Guided tour” at the top'));
       const b = $('#hd-tour'); if (b) { b.classList.remove('flash-target'); void b.offsetWidth; b.classList.add('flash-target'); } };
     const step = () => {
       if (hi) hi.classList.remove('tour-hi');
@@ -155,8 +155,8 @@
       hi = tourTarget(TOUR[i], id); const card = hi.closest('.card'); if (card) card.classList.remove('collapsed');
       hi.classList.add('tour-hi'); hi.scrollIntoView({ behavior: 'smooth', block: 'center' });
       box.className = 'open';
-      box.innerHTML = `<div class="tb"><div class="small">🧭 ${tr('導覽', 'Tour')} ${i + 1}/${TOUR.length}</div><div style="margin:4px 0 8px">${L(TOUR[i].t)}</div>
-        <div class="btns" style="margin:0"><button class="btn go sm" id="tour-n">${i === TOUR.length - 1 ? tr('開始動手！', 'Let me try!') : tr('下一步 →', 'Next →')}</button><button class="btn sm" id="tour-s">${tr('略過導覽', 'Skip')}</button><button class="btn sm dark" id="tour-d">🎬 ${tr('看示範', 'Watch a demo')}</button></div></div>`;
+      box.innerHTML = `<div class="tb"><div class="small">${tr('操作導覽', 'Guided tour')} · ${i + 1}/${TOUR.length}</div><div class="steps">${TOUR.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div><div style="margin:4px 0 8px">${L(TOUR[i].t)}</div>
+        <div class="btns" style="margin:0"><button class="btn go sm" id="tour-n">${i === TOUR.length - 1 ? tr('開始動手！', 'Let me try!') : tr('下一步 →', 'Next →')}</button><button class="btn sm" id="tour-s">${tr('略過導覽', 'Skip')}</button><button class="btn sm dark" id="tour-d">${tr('看示範', 'Watch a demo')}</button></div></div>`;
       $('#tour-n').onclick = () => { i++; step(); };
       $('#tour-s').onclick = end;
       $('#tour-d').onclick = () => { end(true); MFA.demo(id); };
@@ -213,8 +213,8 @@
   function handoff(id, q, d) {
     const vn = esc(L(q.varName)); const s = MFA.store[id];
     s._handoff = { var: q.var, runs: s.runs.length };
-    banner(`✋ <b>${tr('換你動手！', 'Your turn!')}</b> ${tr(`把「${vn}」改成和示範不同的值，其他不動，再按訓練。`, `Set “${vn}” to a value the demo did not use, keep the rest, and train.`)}
-      <button class="btn sm go" id="demo-go">👉 ${tr(`帶我去改「${vn}」`, `Show me “${vn}”`)}</button><button class="btn sm" id="demo-stop">${tr('關閉', 'Close')}</button>`);
+    banner(`<b>${tr('換你動手！', 'Your turn!')}</b> ${tr(`把「${vn}」改成和示範不同的值，其他不動，再按訓練。`, `Set “${vn}” to a value the demo did not use, keep the rest, and train.`)}
+      <button class="btn sm go" id="demo-go">${tr(`帶我去改「${vn}」`, `Show me “${vn}”`)}</button><button class="btn sm" id="demo-stop">${tr('關閉', 'Close')}</button>`);
     $('#demo-go').onclick = () => { banner(''); pointAt(ctlEl(d)); };
     $('#demo-stop').onclick = () => banner('');
   }
@@ -223,8 +223,8 @@
     const last = runs[runs.length - 1], prev = runs[runs.length - 2];
     if (prev && String(last.params[h.var]) !== String(prev.params[h.var])) {
       s._handoff = null; $$('.try-here').forEach(x => x.classList.remove('try-here'));
-      banner(`🎉 <b>${tr('你完成了自己的第一個實驗！', 'You ran your own experiment!')}</b> ${tr('看看「探究問題」卡片裡的解釋，或換一個探究問題繼續。', 'Read the explanation in the inquiry card, or pick another question.')} <button class="btn sm" id="demo-stop">${tr('好', 'OK')}</button>`);
-      $('#demo-stop').onclick = () => banner(''); setTimeout(() => { if ($('#demo-banner') && /🎉/.test($('#demo-banner').textContent)) banner(''); }, 9000);
+      banner(`<b>${tr('你完成了自己的第一個實驗！', 'You ran your own experiment!')}</b> ${tr('看看「探究問題」卡片裡的解釋，或換一個探究問題繼續。', 'Read the explanation in the inquiry card, or pick another question.')} <button class="btn sm" id="demo-stop">${tr('好', 'OK')}</button>`);
+      $('#demo-stop').onclick = () => banner(''); setTimeout(() => { if ($('#demo-banner') && /第一個實驗|own experiment/.test($('#demo-banner').textContent)) banner(''); }, 9000);
     }
   }
   MFA.demo = async function (id) {
@@ -233,7 +233,7 @@
     if (!specs[s.inqObj.qs[qi].id]) { qi = s.inqObj.qs.findIndex(q => specs[q.id]); if (qi < 0) return; s.inq.qi = qi; MFA.render(); await wait(300); }
     const q = s.inqObj.q, d = specs[q.id];
     try {
-      banner(`🎬 <b>${tr('示範模式', 'Demo mode')}</b>：${tr('看系統幫你跑一次完整流程', 'watch one complete experiment')} <button class="btn sm" id="demo-stop">${tr('停止', 'Stop')}</button>`);
+      banner(`<b>${tr('示範模式', 'Demo mode')}</b>：${tr('看系統幫你跑一次完整流程', 'watch one complete experiment')} <button class="btn sm" id="demo-stop">${tr('停止', 'Stop')}</button>`);
       $('#demo-stop').onclick = () => { banner(''); MFA.render(); };
       // 1-2: question + prediction
       const opt = $(`#inq-${id} .opts input`); if (opt && !s.inq.pred[q.id]) { flash(opt); await wait(700); opt.click(); }
@@ -288,20 +288,20 @@
   function savedFlow(id) { const s = MFA.store[id]; if (s && s.flow) return s.flow.done || s.flow; return (saved[id] && saved[id].flow) || {}; }
   function labStatus(id) { const p = MFA.progress[id] || {}; if (p.doneAt) return 'done'; const f = savedFlow(id); return (p.trains || p.openedAt || Object.keys(f).length > 1) ? 'doing' : 'todo'; }
   MFA.labStatus = labStatus;
-  const STATUS_TXT = () => ({ done: '✅ ' + tr('已完成', 'done'), doing: '🟠 ' + tr('進行中', 'in progress'), todo: '⚪ ' + tr('還沒開始', 'not started') });
+  const STATUS_TXT = () => ({ done: '<span><i class="dot done"></i>' + tr('已完成', 'done') + '</span>', doing: '<span><i class="dot doing"></i>' + tr('進行中', 'in progress') + '</span>', todo: '<span><i class="dot"></i>' + tr('還沒開始', 'not started') + '</span>' });
   const stepsDone = id => { const f = savedFlow(id); return MFA.STEPS.filter(x => f[x[0]]).length; };
   function linkCard(id) {
     const k = MFA.LINKS[id]; if (!k) return '';
-    const nm = x => x === 'test' ? tr('📝 前測／後測', '📝 Pre/post test') : x === 'map' ? tr('🗺️ 學習地圖', '🗺️ Learning map') : `${MFA.labs[x].icon} ${L(MFA.labs[x].title)}`;
+    const nm = x => x === 'test' ? tr('前測／後測', 'Pre/post test') : x === 'map' ? tr('學習地圖', 'Learning map') : L(MFA.labs[x].title);
     const prog = MFA.progress[id] || {}; const ans = (prog.check != null) ? prog.check : null;
-    return `<div class="card tint1" id="link-card"><span class="sec-label">🔗 ${tr('這次學到的概念，之後會在哪裡出現', 'Where these ideas show up next')}</span>
+    return `<div class="card tint1" id="link-card"><span class="sec-label">${tr('這次學到的概念，之後會在哪裡出現', 'Where these ideas show up next')}</span>
       <div>${k.c.map(c => `<span class="chip">${esc(L(c))}</span>`).join('')}</div>
       <div class="next-cards">${k.next.map(([x, why]) => { const st = MFA.labs[x] ? labStatus(x) : null;
         return `<a class="next-card ${MFA.labs[x] ? 'st' + MFA.labs[x].stage : ''}" href="#${x}"><span class="nc-t">${esc(nm(x))}</span><span class="nc-w">${esc(L(why))}</span>
-          <span class="nc-s">${st ? STATUS_TXT()[st] : ''} <b>→</b></span></a>`; }).join('')}</div>
-      <div class="card" style="margin:8px 0 0"><b>✏️ ${tr('概念小檢查', 'Quick concept check')}</b>：${esc(L(k.check.q))}
+          <span class="nc-s">${st ? STATUS_TXT()[st] : '<span></span>'}<b>${MFA.icon('arrow', 16)}</b></span></a>`; }).join('')}</div>
+      <div class="card" style="margin:8px 0 0"><b>${tr('概念小檢查', 'Quick concept check')}</b>：${esc(L(k.check.q))}
         <div class="opts">${k.check.o.map((o, i) => `<label class="${ans === i ? 'on' : ''}"><input type="radio" name="chk-${id}" value="${i}" ${ans === i ? 'checked' : ''}> ${esc(L(o))}</label>`).join('')}</div>
-        <div class="chk-res small">${ans == null ? '' : ans === k.check.a ? '✅ ' + tr('答對了！', 'Correct!') : '❌ ' + tr('再想想看，答案是：', 'Not quite — the answer is: ') + esc(L(k.check.o[k.check.a]))}</div></div></div>`;
+        <div class="chk-res small">${ans == null ? '' : ans === k.check.a ? '' + tr('答對了！', 'Correct!') : '' + tr('再想想看，答案是：', 'Not quite — the answer is: ') + esc(L(k.check.o[k.check.a]))}</div></div></div>`;
   }
 
   // keep the header's step counter in sync with the 6-step bar
@@ -310,7 +310,7 @@
     _paint.apply(this, arguments);
     const a = $('#hd-map'); const lab = MFA.labs[this.labId]; if (!a || !lab) return;
     const sl = Object.values(MFA.labs).filter(l => l.stage === lab.stage); const pos = sl.indexOf(lab) + 1;
-    a.textContent = '🗺️ ' + tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`);
+    a.innerHTML = MFA.icon('map', 16) + '<span>' + tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`) + '</span>';
   };
 
   // ---------- page enhancements applied after every lab render ----------
@@ -322,7 +322,7 @@
     if (head) {
       const bar = document.createElement('div'); bar.className = 'btns'; bar.style.marginTop = '10px';
       const sl = Object.values(MFA.labs).filter(l => l.stage === lab.stage); const pos = sl.indexOf(lab) + 1;
-      bar.innerHTML = `<a class="btn sm" href="#map" id="hd-map" style="text-decoration:none">🗺️ ${tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`)}</a>` + (s.inqObj ? `<button class="btn sm" id="hd-tour">🧭 ${tr('操作導覽', 'Guided tour')}</button><button class="btn sm dark" id="hd-demo">🎬 ${tr('一鍵示範', 'Run a demo')}</button>` : '');
+      bar.innerHTML = `<a class="btn sm" href="#map" id="hd-map" style="text-decoration:none">${MFA.icon('map', 16)}<span>${tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`)}</span></a>` + (s.inqObj ? `<button class="btn sm" id="hd-tour">${MFA.icon('compass', 16)}${tr('操作導覽', 'Guided tour')}</button><button class="btn sm dark" id="hd-demo">${MFA.icon('play', 16)}${tr('一鍵示範', 'Run a demo')}</button>` : '');
       head.appendChild(bar);
       if (s.inqObj) { $('#hd-tour').onclick = () => MFA.tour(lab.id); $('#hd-demo').onclick = () => MFA.demo(lab.id); }
     }
@@ -363,30 +363,30 @@
     const done = labs.filter(l => labStatus(l.id) === 'done').length;
     const last = MFA.ls.get('mfa.last');
     const nextLab = labs.find(l => labStatus(l.id) === 'doing') || labs.find(l => labStatus(l.id) !== 'done');
-    const icon = { done: '✅', doing: '🟠', todo: '⚪' };
-    main.innerHTML = `<div class="card"><h1>🗺️ ${tr('學習地圖', 'Learning map')}</h1>
+    const icon = { done: '', doing: '', todo: '' };
+    main.innerHTML = `<div class="card"><h1>${tr('學習地圖', 'Learning map')}</h1>
       <p>${tr('四個階段一步步連起來。完成一個實驗的六步探究（看到「解釋」），它就會打勾，對應的概念也會亮起來。點任何一個實驗就能直接前往。', 'The four stages build on each other. Finish a lab’s six inquiry steps (reach “Explain”) to tick it and light up its concepts. Tap any lab to go there.')}</p>
       <div class="progbar" style="height:14px"><div style="width:${(done / labs.length * 100).toFixed(0)}%;background:var(--terra)"></div></div>
       <div class="small" style="margin-top:4px">${tr(`已完成 ${done} / ${labs.length} 個實驗`, `${done} of ${labs.length} labs completed`)}</div>
-      ${nextLab ? `<div class="btns"><a class="btn go" href="#${nextLab.id}" style="text-decoration:none">👉 ${labStatus(nextLab.id) === 'doing' ? tr('繼續', 'Continue') : tr('建議下一個', 'Suggested next')}：${nextLab.icon} ${esc(L(nextLab.title))}</a></div>` : `<div class="verdict ok">🎉 ${tr('全部完成！別忘了做後測。', 'All done! Don’t forget the post-test.')} <a href="#test">${tr('前往後測', 'Go to the post-test')}</a></div>`}</div>
+      ${nextLab ? `<div class="btns"><a class="btn go" href="#${nextLab.id}" style="text-decoration:none">${labStatus(nextLab.id) === 'doing' ? tr('繼續', 'Continue') : tr('建議下一個', 'Suggested next')}：${esc(L(nextLab.title))}</a></div>` : `<div class="verdict ok">${tr('全部完成！別忘了做後測。', 'All done! Don’t forget the post-test.')} <a href="#test">${tr('前往後測', 'Go to the post-test')}</a></div>`}</div>
       <div class="grid g4">${[1, 2, 3, 4].map(st => `<div class="stage-card st${st}"><div class="num">0${st}</div><h3>${esc(L(MFA.STAGES[st].name))}</h3>
         ${labs.filter(l => l.stage === st).map(l => { const k = MFA.LINKS[l.id] || { c: [] }; const ss = labStatus(l.id); const n = stepsDone(l.id);
           return `<a class="map-lab ${l.id === last ? 'here' : ''}" href="#${l.id}" id="map-${l.id}">
-            <div class="ml-t">${icon[ss]} ${l.icon} ${esc(L(l.short))}${l.id === last ? ` <span class="pill">📍 ${tr('上次在這裡', 'last visited')}</span>` : ''}</div>
+            <div class="ml-t"><i class="dot ${ss}"></i>${esc(L(l.short))}${l.id === last ? ` <span class="pill">${tr('上次在這裡', 'last visited')}</span>` : ''}</div>
             <div class="progbar" style="height:6px;margin:4px 0"><div style="width:${(n / 6 * 100).toFixed(0)}%"></div></div>
-            <div class="small">${tr(`探究步驟 ${n}/6`, `Inquiry steps ${n}/6`)}${MFA.progress[l.id] && MFA.progress[l.id].check != null ? ' · ✏️ ' + tr('已做小檢查', 'check done') : ''}</div>
+            <div class="small">${tr(`探究步驟 ${n}/6`, `Inquiry steps ${n}/6`)}${MFA.progress[l.id] && MFA.progress[l.id].check != null ? ' · ' + tr('已做小檢查', 'check done') : ''}</div>
             <div class="chips" style="margin-top:4px">${k.c.map(c => `<span class="chip ${ss === 'done' ? 'on' : ''}">${esc(L(c))}</span>`).join('')}</div></a>`; }).join('')}</div>`).join('')}</div>
-      <div class="card" id="progress-code"><span class="sec-label">💾 ${tr('進度保存', 'Saving progress')}</span>
-        <p class="warn" style="font-weight:600">⚠ ${tr('你的進度與實驗紀錄只存在這台裝置的瀏覽器裡。換裝置、用無痕模式或清除瀏覽資料都會消失。', 'Your progress and runs are stored only in this device’s browser. Switching devices, private browsing or clearing browser data will lose them.')}</p>
+      <div class="card" id="progress-code"><span class="sec-label">${tr('進度保存', 'Saving progress')}</span>
+        <p class="warn" style="font-weight:600">${tr('你的進度與實驗紀錄只存在這台裝置的瀏覽器裡。換裝置、用無痕模式或清除瀏覽資料都會消失。', 'Your progress and runs are stored only in this device’s browser. Switching devices, private browsing or clearing browser data will lose them.')}</p>
         <p class="small">${tr('想換裝置繼續？先在這裡「產生進度碼」並複製，到新裝置的學習地圖貼上即可。進度碼只包含學習進度和實驗設定，不含個人資料。', 'To continue on another device, create a progress code here, copy it, then paste it into the learning map on the new device. The code holds only progress and lab settings, no personal data.')}</p>
-        <div class="btns"><button class="btn go sm" id="pc-make">📤 ${tr('產生進度碼', 'Create progress code')}</button></div>
+        <div class="btns"><button class="btn go sm" id="pc-make">${tr('產生進度碼', 'Create progress code')}</button></div>
         <textarea id="pc-text" class="mono" style="min-height:90px;font-size:.78rem" placeholder="${tr('在這裡貼上進度碼…', 'Paste a progress code here…')}"></textarea>
-        <div class="btns"><button class="btn sm" id="pc-copy">📋 ${tr('複製', 'Copy')}</button><button class="btn sm dark" id="pc-load">📥 ${tr('載入貼上的進度碼', 'Load pasted code')}</button></div>
+        <div class="btns"><button class="btn sm" id="pc-copy">${tr('複製', 'Copy')}</button><button class="btn sm dark" id="pc-load">${tr('載入貼上的進度碼', 'Load pasted code')}</button></div>
         <div class="small" id="pc-msg"></div></div>`;
     const msg = t => { $('#pc-msg').innerHTML = t; };
-    $('#pc-make').onclick = async () => { try { $('#pc-text').value = await MFA.exportCode(); msg(tr(`✅ 已產生（${$('#pc-text').value.length} 個字元），按「複製」後貼到新裝置。`, `✅ Created (${$('#pc-text').value.length} characters). Copy it and paste it on the new device.`)); } catch (e) { msg('⚠ ' + esc(e.message)); } };
+    $('#pc-make').onclick = async () => { try { $('#pc-text').value = await MFA.exportCode(); msg(tr(`已產生（${$('#pc-text').value.length} 個字元），按「複製」後貼到新裝置。`, `Created (${$('#pc-text').value.length} characters). Copy it and paste it on the new device.`)); } catch (e) { msg('' + esc(e.message)); } };
     $('#pc-copy').onclick = async () => { const t = $('#pc-text'); if (!t.value) return; try { await navigator.clipboard.writeText(t.value); MFA.toast(tr('已複製', 'Copied')); } catch (e) { t.select(); msg(tr('請手動全選後複製。', 'Select all and copy manually.')); } };
-    $('#pc-load').onclick = async () => { try { await MFA.importCode($('#pc-text').value); MFA.toast(tr('進度已載入', 'Progress loaded')); MFA.render(); } catch (e) { msg('⚠ ' + tr('進度碼無法讀取，請確認有完整複製。', 'Could not read the code; make sure it was copied completely.')); } };
+    $('#pc-load').onclick = async () => { try { await MFA.importCode($('#pc-text').value); MFA.toast(tr('進度已載入', 'Progress loaded')); MFA.render(); } catch (e) { msg('' + tr('進度碼無法讀取，請確認有完整複製。', 'Could not read the code; make sure it was copied completely.')); } };
     if (last && $('#map-' + last)) setTimeout(() => { const e = $('#map-' + last); if (e && location.hash === '#map') e.scrollIntoView({ block: 'center' }); }, 100);
   };
 
@@ -414,23 +414,23 @@
   // ---------- teacher / classroom guide ----------
   MFA.pages.teacher = function (main) {
     const url = location.href.split('#')[0];
-    main.innerHTML = `<div class="card"><h1>👩‍🏫 ${tr('教師模式／課堂使用說明', 'Teacher guide')}</h1>
+    main.innerHTML = `<div class="card"><h1>${tr('教師模式／課堂使用說明', 'Teacher guide')}</h1>
       <p>${tr('My First AI 不需安裝、不需帳號，學生用手機掃碼即可上課。以下是建議的課堂安排（可依時間刪減）。', 'My First AI needs no install or accounts; students join by scanning a QR code. Below is a suggested lesson plan (trim to fit).')}</p>
       <p>${tr('網址', 'URL')}：<span class="mono">${esc(url)}</span></p></div>
       <div class="grid g2">
         <div class="card"><h3>${tr('建議流程（約 2 × 50 分鐘）', 'Suggested flow (about 2 × 50 min)')}</h3><ol>
-          <li>${tr('前測（5 分）：「📝 前測／後測」頁，請學生用代號作答。', 'Pre-test (5 min) on the “📝 Pre/post test” page, using participant codes.')}</li>
-          <li>${tr('階段 1（30 分）：老師用「🎬 一鍵示範」帶一次水果分類，再讓學生分組做消費分群、道路探索。', 'Stage 1 (30 min): demo fruit classification with “🎬 Run a demo”, then groups do clustering and road exploration.')}</li>
+          <li>${tr('前測（5 分）：「前測／後測」頁，請學生用代號作答。', 'Pre-test (5 min) on the “Pre/post test” page, using participant codes.')}</li>
+          <li>${tr('階段 1（30 分）：老師用「一鍵示範」帶一次水果分類，再讓學生分組做消費分群、道路探索。', 'Stage 1 (30 min): demo fruit classification with “Run a demo”, then groups do clustering and road exploration.')}</li>
           <li>${tr('階段 2（15 分）：帶傘判斷，用「單一樣本更新一步」逐步講解梯度下降。', 'Stage 2 (15 min): the umbrella lab; use “One-sample step” to walk through gradient descent.')}</li>
           <li>${tr('階段 3（20 分）：三組各選一個深度學習對照實驗，上台分享比較結果。', 'Stage 3 (20 min): three groups each take one comparison lab and present results.')}</li>
           <li>${tr('階段 4（20 分）：用班上自己的文字訓練「下一個字預測」，討論提示詞／訓練／推論。', 'Stage 4 (20 min): train next-token prediction on the class’s own text; discuss prompts vs training vs inference.')}</li>
           <li>${tr('後測（10 分）並匯出 CSV。', 'Post-test (10 min) and export the CSV.')}</li></ol></div>
         <div class="card"><h3>${tr('帶領技巧', 'Facilitation tips')}</h3><ul>
           <li>${tr('先要求學生「預測」再訓練，並口頭說明理由。', 'Ask students to predict and explain their reasoning before training.')}</li>
-          <li>${tr('強調控制變因：比較時，系統會在只改一個條件時顯示 ✔，改太多時顯示 ⚠。', 'Stress controlled variables: the comparison shows ✔ when only one setting changed and ⚠ otherwise.')}</li>
-          <li>${tr('「📤 分享這次實驗結果」可複製文字摘要，方便學生貼到作業或 LINE 群組。', '“📤 Share this result” copies a text summary students can paste into assignments or chat.')}</li>
+          <li>${tr('強調控制變因：比較時，系統會在只改一個條件時顯示 ✔，改太多時顯示 。', 'Stress controlled variables: the comparison shows ✓ when only one setting changed and otherwise.')}</li>
+          <li>${tr('「分享這次實驗結果」可複製文字摘要，方便學生貼到作業或 LINE 群組。', '“Share this result” copies a text summary students can paste into assignments or chat.')}</li>
           <li>${tr('程式碼判讀：請學生找出「哪一行對應剛才改的設定」。', 'Code reading: ask students to find the line matching the setting they just changed.')}</li>
-          <li>${tr('學生卡關時，AI 助教會主動提示；也可以在「⚙️」設定自己的 API 金鑰，啟用生成式 AI 助教（選配）。', 'When students get stuck the tutor nudges them; an optional generative-AI tutor can be enabled with your own API key under ⚙️.')}</li></ul></div>
+          <li>${tr('學生卡關時，AI 助教會主動提示；也可以在「」設定自己的 API 金鑰，啟用生成式 AI 助教（選配）。', 'When students get stuck the tutor nudges them; an optional generative-AI tutor can be enabled with your own API key under .')}</li></ul></div>
         <div class="card"><h3>${tr('資料與隱私', 'Data & privacy')}</h3><ul>
           <li>${tr('所有訓練都在學生自己的裝置上執行，不會上傳資料。', 'All training runs on each student’s device; nothing is uploaded.')}</li>
           <li>${tr('實驗紀錄與測驗結果只存在該裝置的瀏覽器；要收集請在每台裝置匯出 CSV。', 'Runs and test results stay in that device’s browser; export CSV on each device to collect them.')}</li>
