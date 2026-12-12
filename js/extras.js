@@ -79,7 +79,7 @@
         <div class="scroll-x"><table class="t"><tr><th></th><th>#${a.id}</th><th>#${b.id}</th></tr>
         ${cols.map(c => { const d = show(a, c) !== show(b, c); const va = valOf(a, c), vb = valOf(b, c);
           const bar = c.m && typeof va === 'number' && typeof vb === 'number' && va >= 0 && vb >= 0 ? (() => { const mx = Math.max(va, vb, 1e-9); return v => `<div style="height:6px;border-radius:3px;background:var(--terra);width:${(v / mx * 100).toFixed(0)}%;margin-top:2px"></div>`; })() : null;
-          return `<tr style="${d ? 'background:#FFF3E3;font-weight:700' : ''}"><td>${esc(lbl(c))}${c.m ? ' ' : ''}</td><td>${c.f ? c.f(va) : esc(va)}${bar ? bar(va) : ''}</td><td>${c.f ? c.f(vb) : esc(vb)}${bar ? bar(vb) : ''}</td></tr>`; }).join('')}</table></div>
+          return `<tr style="${d ? 'background:#F0FDFA;font-weight:600' : ''}"><td>${esc(lbl(c))}${c.m ? ' ' : ''}</td><td>${c.f ? c.f(va) : esc(va)}${bar ? bar(va) : ''}</td><td>${c.f ? c.f(vb) : esc(vb)}${bar ? bar(vb) : ''}</td></tr>`; }).join('')}</table></div>
         ${a.curve && b.curve ? `<canvas class="cmp-curve" style="margin-top:8px"></canvas><div class="small">${tr('兩次訓練過程的曲線疊在一起比較', 'Training curves of both runs overlaid')}（${esc(L(b.curveName || 'Loss'))}）</div>` : ''}
         <div class="small">${tr('淡橘色底＝兩次不同的地方；＝結果指標。', 'Orange rows differ between the two runs; = result metric.')}</div></div>`;
     } else cmp = `<div class="small" style="margin-top:6px">${tr('勾選任兩次紀錄，就能並排比較。', 'Tick any two runs to compare them side by side.')}</div>`;
