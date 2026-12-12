@@ -481,3 +481,23 @@ input[type=range]{accent-color:var(--cta)}
 .gw .c.sel{outline-color:var(--ink)}
 .gw .c.wall{background:#78716C}
 .hero{padding-bottom:32px}
+
+/* ---------- intro animation ---------- */
+#intro{position:fixed;inset:0;z-index:300;background:#FAFAF9;background-image:radial-gradient(900px 500px at 50% 30%,#FFFFFF 0,rgba(255,255,255,0) 70%);opacity:0;transition:opacity .4s ease}
+#intro.show{opacity:1}
+#intro.hide{opacity:0;pointer-events:none}
+#intro canvas{position:absolute;inset:0}
+.intro-skip{position:absolute;top:16px;right:16px;z-index:2;border:1px solid var(--line);background:rgba(255,255,255,.85);color:var(--muted);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer}
+.intro-skip:hover{color:var(--ink);border-color:#A8A29E}
+.intro-cap{position:absolute;left:50%;bottom:max(14vh,96px);transform:translate(-50%,8px);width:min(640px,calc(100vw - 40px));text-align:center;font-size:clamp(1.05rem,2.6vw,1.45rem);font-weight:700;color:var(--ink);letter-spacing:-.01em;opacity:0;transition:opacity .35s ease,transform .35s ease}
+.intro-cap.on{opacity:1;transform:translate(-50%,0)}
+.intro-end{position:absolute;left:50%;top:50%;transform:translate(-50%,-42%);width:min(720px,calc(100vw - 40px));text-align:center;opacity:0;pointer-events:none;transition:opacity .6s ease,transform .6s ease}
+.intro-end.show{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.intro-end .intro-kicker{color:var(--cta-d);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+.intro-end h1{font-size:clamp(2.2rem,7.5vw,4rem);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:.25em 0 .3em}
+.intro-end p{color:var(--muted);font-size:clamp(.98rem,2.2vw,1.12rem);margin:0 auto 18px;max-width:520px}
+.intro-end .btns{justify-content:center}
+.intro-end .btn{padding:11px 20px;font-size:1rem}
+.intro-dots{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:6px}
+.intro-dots i{width:22px;height:3px;border-radius:2px;background:var(--line);transition:background .3s}
+.intro-dots i.on{background:var(--cta)}

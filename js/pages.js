@@ -19,7 +19,7 @@
         <p class="sub">${tr('透過訓練 AI，認識 AI。', 'Understand AI by training it yourself.')}</p>
         <h2 style="margin-top:4px">My First AI｜${tr('從 AI 使用者到 AI 理解者', 'From AI user to AI understander')}</h2>
         <p>${tr('以生活情境、真實模型訓練與控制變因實驗，帶零基礎學習者理解 AI 的資料、模型、學習與推論機制，並連結到現代生成式 AI。不必寫程式，每個模型都在你的瀏覽器裡真的訓練。', 'Everyday scenarios, real model training and controlled experiments help complete beginners understand how AI uses data, models, learning and inference — and connect it to modern generative AI. No coding needed: every model really trains in your browser.')}</p>
-        <div class="btns"><a class="btn go" href="#fruit" style="text-decoration:none">${tr('從第一個實驗開始', 'Start the first lab')}${MFA.icon('arrow', 16)}</a><a class="btn" href="#test" style="text-decoration:none">${tr('前測／後測', 'Pre/post test')}</a></div>
+        <div class="btns"><a class="btn go" href="#fruit" style="text-decoration:none">${tr('從第一個實驗開始', 'Start the first lab')}${MFA.icon('arrow', 16)}</a><a class="btn" href="#test" style="text-decoration:none">${tr('前測／後測', 'Pre/post test')}</a><button class="btn" type="button" id="hm-intro">${MFA.icon('play', 16)}${tr('播放開場動畫', 'Play intro')}</button></div>
         <div class="home-sec"><a href="#map"><span class="hs-ic">${MFA.icon('map', 20)}</span><span class="hs-tx"><b>${tr('學習地圖', 'Learning map')}</b><span>${tr('看看自己走到哪、還缺哪些概念', 'See where you are and which ideas are left')}</span></span><span class="hs-go">${MFA.icon('arrow', 16)}</span></a><a href="#teacher"><span class="hs-ic">${MFA.icon('book', 20)}</span><span class="hs-tx"><b>${tr('教師／課堂使用說明', 'For teachers')}</b><span>${tr('建議課堂流程與帶領技巧', 'Lesson plan and facilitation tips')}</span></span><span class="hs-go">${MFA.icon('arrow', 16)}</span></a></div>
         ${done ? `<div class="small">${tr(`你已完成 ${done} / ${total} 個實驗的探究流程。`, `You have completed the inquiry in ${done} of ${total} labs.`)}</div>` : ''}
       </section>
@@ -47,6 +47,7 @@
       <div class="card"><b>${tr('分享這個網站', 'Share this site')}</b>
         <div class="grid g2" style="align-items:center"><div class="qr"><img src="assets/qr.png" alt="QR code" onerror="this.parentElement.innerHTML='<span class=small>${tr('（部署後會在這裡顯示 QR Code）', '(QR code appears here once deployed)')}</span>'"></div>
         <div class="small">${tr('用手機掃描即可體驗。所有訓練都在裝置上完成，不需安裝、不上傳資料。', 'Scan with a phone to try it. All training runs on the device: nothing to install, nothing uploaded.')}</div></div></div>`;
+    const ib = MFA.$('#hm-intro'); if (ib && MFA.intro) ib.onclick = () => MFA.intro();
   };
 
   MFA.pages.about = function (main) {
