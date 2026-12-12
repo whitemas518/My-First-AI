@@ -501,3 +501,6 @@ input[type=range]{accent-color:var(--cta)}
 .intro-dots{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:6px}
 .intro-dots i{width:22px;height:3px;border-radius:2px;background:var(--line);transition:background .3s}
 .intro-dots i.on{background:var(--cta)}
+.intro-tag{position:absolute;left:50%;transform:translate(-50%,6px);color:var(--cta-d);font-weight:600;letter-spacing:.12em;font-size:.78rem;text-transform:uppercase;opacity:0;transition:opacity .35s,transform .35s;white-space:nowrap}
+.intro-tag.on{opacity:1;transform:translate(-50%,0)}
+.intro-cap{bottom:auto}
