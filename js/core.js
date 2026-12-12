@@ -49,6 +49,7 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = cv.parentElement.clientWidth || 300; const h = Math.round(w * ratio);
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     return { ctx, w, h };
   };
