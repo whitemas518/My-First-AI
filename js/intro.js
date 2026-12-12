@@ -329,7 +329,7 @@
 
   MFA.maybeIntro = function () {
     const route = (location.hash.replace(/^#\/?/, '') || 'home');
-    if (route !== 'home' || MFA.ls.get(KEY) || /[?&]nointro/.test(location.search)) return;
+    if (route !== 'home' || /[?&]nointro/.test(location.search)) return; // plays on every arrival at the home page
     MFA.intro();
   };
 })();
