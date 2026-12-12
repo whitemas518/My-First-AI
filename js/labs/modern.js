@@ -37,7 +37,7 @@
       return hit / tot;
     }
   };
-  MFA.LM = LM;
+  MFA.LM = LM; MFA.LM_CORPUS = { zh: CORPUS_ZH, en: CORPUS_EN };
   function lmStore() {
     const s = MFA.store.nexttoken = MFA.store.nexttoken || {};
     if (!s.p) { s.p = { n: 2, temp: 0.8, len: 30 }; s.lang = MFA.lang; s.corpus = MFA.lang === 'en' ? CORPUS_EN : CORPUS_ZH; s.runs = []; s.gen = []; s.prompt = MFA.lang === 'en' ? 'we' : '我們'; MFA.restore('nexttoken', s, ['corpus', 'lang', 'prompt']); }

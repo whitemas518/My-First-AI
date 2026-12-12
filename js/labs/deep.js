@@ -14,6 +14,13 @@
       ao: { name: ['蘋果 vs 橘子（顏色、重量）', 'Apple vs orange (colour, weight)'], fx: ['顏色', 'Colour'], fy: ['重量', 'Weight'],
         lab: [['🍊 橘子', '🍊 Orange'], ['🍎 蘋果', '🍎 Apple']], gen: (r) => { const c = r() < 0.5 ? 1 : 0; return { x: (c ? -0.5 : 0.25) + ML.randn(r) * 0.28, y: (c ? 0.35 : -0.25) + ML.randn(r) * 0.28, c }; } }
     };
+    // shared with the cross-stage thread (js/thread.js): exactly this lab's default data
+    MFA.DATA = MFA.DATA || {};
+    MFA.DATA.ripe = function (n = 160, seed = 3, noise = 0.05) {
+      const r = ML.rng(seed * 17 + n), out = [];
+      for (let i = 0; i < n; i++) { const d = SETS.ripe.gen(r); if (r() < noise) d.c = 1 - d.c; d.test = i % 4 === 0; out.push(d); }
+      return out;
+    };
     function S() {
       const s = MFA.store[ID] = MFA.store[ID] || {};
       if (!s.p) { s.p = { set: 'ripe', layers: 1, neurons: 8, act: 'relu', epochs: 300, lr: 0.03, noise: 0.05, n: 160, seed: 3 }; s.runs = []; MFA.restore(ID, s); }
@@ -164,6 +171,10 @@
       if (!s.p) { s.p = { bottleneck: 2, hidden: 8, epochs: 300, lr: 0.01, spread: 1, seed: 4 }; s.runs = []; s.pick = 0; s.colorBy = 'kmeans'; MFA.restore(ID, s); }
       return s;
     }
+    MFA.DATA = MFA.DATA || {};
+    MFA.DATA.spend6 = function (seed = 4, spread = 1) {
+      const t = { p: { seed, spread } }; makeData(t); return { X: t.X, g: t.data.map(d => d.g), cats: CATS };
+    };
     function makeData(s) {
       const r = ML.rng(s.p.seed * 13); s.data = [];
       for (let i = 0; i < 200; i++) { const g = i % 4; s.data.push({ g, v: SEGS[g].m.map(m => Math.max(0, m + ML.randn(r) * 0.9 * s.p.spread)) }); }
