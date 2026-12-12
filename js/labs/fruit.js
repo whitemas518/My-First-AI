@@ -23,6 +23,7 @@
     if (!s.p) {
       s.p = { fx: 'color', fy: 'weight', fruits: 'apple,orange', n: 14, noise: 0.3, lr: 0.5, epochs: 200, seed: 7 };
       s.runs = []; s.view = 'fruit'; s.lossHist = []; s.model = null; s.query = null;
+      MFA.restore(ID, s);
     }
     return s;
   }
@@ -100,6 +101,10 @@
     }
     cv._geom = { pad, pw, ph };
     MFA.lineChart($('#fr-loss'), [{ data: s.lossHist, color: '#C47757', label: 'Loss' }], { xLabel: tr('訓練回合', 'epoch'), yMin: 0 });
+    const ah = s.accHist || [];
+    MFA.lineChart($('#fr-acc'), [{ data: ah.map(a => a[0]), color: '#38668C', label: tr('訓練準確率', 'train acc.') }, { data: ah.map(a => a[1]), color: '#287A6A', label: tr('測試準確率', 'test acc.'), dash: true }], { xLabel: tr('訓練進度', 'progress'), yMin: 0, yMax: 1 });
+    const wh = s.wHist || []; const flist = s.p.fruits.split(",");
+    MFA.lineChart($('#fr-wt'), flist.flatMap((k, c) => [0, 1].map(j => ({ data: wh.map(w => w[c * 2 + j]), color: FRUITS[k].color, dash: j === 1, label: FRUITS[k].emoji + (j ? L(FEATS[s.p.fy].short) : L(FEATS[s.p.fx].short)) }))), { xLabel: tr('訓練進度', 'progress') });
   }
 
   function internals() {
@@ -158,6 +163,8 @@
     const s = S(); const h = []; const sA = accuracy(s, true), tA = accuracy(s, false);
     const lh = s.lossHist;
     if (!s.model) h.push(['先選一個預測，再按「▶ 訓練」。', 'Make a prediction, then press ▶ Train.']);
+    if (s.p.fx === s.p.fy) h.push(['<b>兩個特徵選成一樣了</b>，圖會變成一條斜線，請換成兩個不同的特徵。', '<b>Both features are the same</b>, so the chart collapses to a line — pick two different features.']);
+    if (s.p.n < 6) h.push(['每類樣本少於 6 筆，測試集只有幾筆，準確率很容易忽高忽低。', 'Fewer than 6 samples per class: the test set is tiny and accuracy will jump around.']);
     if (s.model && sA != null && sA < 0.75) h.push(['測試準確率偏低：試著換成更能區分這些水果的特徵（例如香蕉的「長寬比」、蘋果與橘子的「顏色」）。', 'Low test accuracy: try features that separate these fruits better (e.g. length/width for bananas, colour for apples vs oranges).']);
     if (s.p.noise > 0.6) h.push(['干擾程度很高，水果特徵重疊，任何模型都會比較難分。', 'Noise is high, so fruits overlap — any model will struggle.']);
     if (s.model && tA - sA > 0.15) h.push(['訓練準確率遠高於測試準確率：資料太少時，模型容易「背答案」。試試增加樣本數。', 'Train accuracy is much higher than test: with little data the model memorises. Try more samples.']);
@@ -170,19 +177,21 @@
   let anim = null;
   function train() {
     const s = S(); if (anim) return;
+    if (s.p.fx === s.p.fy) { MFA.toast(tr('兩個特徵一樣，請換一個不同的特徵', 'Both features are the same — pick two different ones')); return; }
     const list = s.p.fruits.split(',');
     s.model = new ML.MLP([2, list.length], { out: 'softmax', optim: 'sgd', seed: s.p.seed, initScale: 0.1 });
-    s.lossHist = [];
+    s.lossHist = []; s.accHist = []; s.wHist = [];
     const tr_ = s.data.filter(d => !d.test); const X = tr_.map(d => toX(s, d)); const Y = tr_.map(d => list.map((_, i) => (i === d.c ? 1 : 0)));
     const E = s.p.epochs; let e = 0; const per = Math.max(1, Math.ceil(E / 60));
     $('#fr-train').disabled = true;
     const tick = () => {
       for (let k = 0; k < per && e < E; k++, e++) s.lossHist.push(s.model.trainBatch(X, Y, s.p.lr));
-      draw(); internals(); queryBox();
+      s.accHist.push([accuracy(s, false), accuracy(s, true)]); s.wHist.push(s.model.W[0].flatMap((row, c) => [row[0], row[1]]));
+      draw(); internals(); queryBox(); MFA.busy('#fr-train', e / E);
       if (e < E) anim = requestAnimationFrame(tick);
       else {
-        anim = null; $('#fr-train') && ($('#fr-train').disabled = false);
-        s.runs.push({ id: s.runs.length + 1, params: { ...s.p, feat: s.p.fx + '+' + s.p.fy }, metrics: { trainAcc: accuracy(s, false), testAcc: accuracy(s, true), loss: s.lossHist[s.lossHist.length - 1] } });
+        anim = null; MFA.busy('#fr-train', null);
+        s.runs.push({ id: s.runs.length + 1, params: { ...s.p, feat: s.p.fx + '+' + s.p.fy }, metrics: { trainAcc: accuracy(s, false), testAcc: accuracy(s, true), loss: s.lossHist[s.lossHist.length - 1] }, curve: MFA.down(s.lossHist), curveName: 'Loss' });
         S().flow.mark('train'); history(); hints(); S().inqObj.update();
       }
     };
@@ -190,7 +199,7 @@
   }
   function history() {
     const el = $('#fr-hist'); if (!el) return;
-    el.innerHTML = MFA.historyHtml(S().runs, [
+    MFA.renderHistory(el, ID, S().runs, [
       { k: 'feat', label: ['特徵', 'Features'], f: v => esc(v.split('+').map(k => L(FEATS[k].short)).join('+')) },
       { k: 'n', label: ['每類樣本', 'n/class'] }, { k: 'noise', label: ['干擾', 'Noise'] }, { k: 'lr', label: ['學習率', 'LR'] }, { k: 'epochs', label: ['回合', 'Epochs'] },
       { k: 'trainAcc', m: 1, label: ['訓練準確', 'Train acc'], f: pct }, { k: 'testAcc', m: 1, label: ['測試準確', 'Test acc'], f: pct }, { k: 'loss', m: 1, label: ['Loss'], f: v => fmt(v, 3) }]);
@@ -244,8 +253,9 @@
             <div id="fr-q" class="hint" style="background:#fff;border-color:var(--line)"></div>
             <div class="stats" id="fr-stats"></div></div>
           <div class="card"><span class="sec-label">${tr('透明化訓練：Loss 變化', 'Transparent training: Loss')}</span><canvas id="fr-loss"></canvas>
-            <div class="small">${tr('Loss（交叉熵）衡量預測和答案差多遠，越低越好。', 'Loss (cross-entropy) measures how far predictions are from the answers; lower is better.')}</div></div>
-          <div class="card"><span class="sec-label">${tr('模型係數', 'Model coefficients')}</span><div id="fr-int"></div></div>
+            <div class="small">${tr('Loss（交叉熵）衡量預測和答案差多遠，越低越好。', 'Loss (cross-entropy) measures how far predictions are from the answers; lower is better.')}</div>
+            <canvas id="fr-acc" style="margin-top:8px"></canvas><div class="small">${tr('準確率隨訓練變化：實線＝訓練資料、虛線＝測試資料。', 'Accuracy during training: solid = training data, dashed = test data.')}</div></div>
+          <div class="card"><span class="sec-label">${tr('模型係數', 'Model coefficients')}</span><div id="fr-int"></div><canvas id="fr-wt" style="margin-top:8px"></canvas><div class="small">${tr('每條線是一個權重在訓練中的變化（實線＝特徵 1、虛線＝特徵 2）。', 'Each line is one weight changing during training (solid = feature 1, dashed = feature 2).')}</div></div>
           <div class="card"><span class="sec-label">${tr('比較：歷次紀錄', 'Compare: run history')}</span><div id="fr-hist"></div></div>
         </div>
         <div>${s.cp.html()}${MFA.hintHtml(ID)}</div>

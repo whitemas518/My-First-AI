@@ -64,7 +64,7 @@
       <h3>${tr('參考資料', 'References')}</h3>
       <ol class="small"><li>OpenAI, “Introducing ChatGPT,” 2022. openai.com/index/chatgpt/</li><li>TensorFlow, “A Neural Network Playground.” playground.tensorflow.org/</li><li>G. Wadekar, “RL Interactive Lab.” wadekarg.github.io/RL-interactive-lab/</li></ol>
       <div class="btns"><button class="btn sm" id="ab-reset">🧹 ${tr('清除此裝置上的學習進度', 'Clear progress on this device')}</button></div></div>`;
-    $('#ab-reset').onclick = () => { MFA.ls.del('mfa.progress'); MFA.progress = { _start: Date.now() }; MFA.saveProgress(); MFA.toast(tr('已清除', 'Cleared')); MFA.refreshNav(); };
+    $('#ab-reset').onclick = () => { MFA.ls.del('mfa.progress'); if (MFA.clearSaved) MFA.clearSaved(); Object.keys(MFA.labs).forEach(k => { delete MFA.store[k]; }); MFA.progress = { _start: Date.now() }; MFA.saveProgress(); MFA.toast(tr('已清除', 'Cleared')); MFA.refreshNav(); };
   };
 
   // ---------------- pre / post test ----------------

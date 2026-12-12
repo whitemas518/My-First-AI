@@ -16,7 +16,7 @@
     };
     function S() {
       const s = MFA.store[ID] = MFA.store[ID] || {};
-      if (!s.p) { s.p = { set: 'ripe', layers: 1, neurons: 8, act: 'relu', epochs: 300, lr: 0.03, noise: 0.05, n: 160, seed: 3 }; s.runs = []; }
+      if (!s.p) { s.p = { set: 'ripe', layers: 1, neurons: 8, act: 'relu', epochs: 300, lr: 0.03, noise: 0.05, n: 160, seed: 3 }; s.runs = []; MFA.restore(ID, s); }
       return s;
     }
     function makeData(s) {
@@ -87,13 +87,13 @@
           let t0 = performance.now(); s.lossA.push(A.trainBatch(X, Y, s.p.lr)); s.models.ta += performance.now() - t0;
           t0 = performance.now(); s.lossB.push(B.trainBatch(X, Y, s.p.lr)); s.models.tb += performance.now() - t0;
         }
-        s.models.ta = Math.round(s.models.ta); s.models.tb = Math.round(s.models.tb); draw();
+        s.models.ta = Math.round(s.models.ta); s.models.tb = Math.round(s.models.tb); draw(); MFA.busy('#mp-train', s.lossA.length / E);
         if (s.lossA.length < E) anim = requestAnimationFrame(tick);
         else {
-          anim = null; const b = $('#mp-train'); if (b) b.disabled = false;
+          anim = null; MFA.busy('#mp-train', null);
           const te = s.data.filter(d => d.test);
-          s.runs.push({ id: s.runs.length + 1, params: { ...s.p, model: 'logistic' }, metrics: { trainAcc: acc(A, trn), testAcc: acc(A, te), params: A.paramCount() } });
-          s.runs.push({ id: s.runs.length + 1, params: { ...s.p, model: 'mlp' }, metrics: { trainAcc: acc(B, trn), testAcc: acc(B, te), params: B.paramCount() } });
+          s.runs.push({ id: s.runs.length + 1, params: { ...s.p, model: 'logistic' }, metrics: { trainAcc: acc(A, trn), testAcc: acc(A, te), params: A.paramCount() }, curve: MFA.down(s.lossA), curveName: 'Loss' });
+          s.runs.push({ id: s.runs.length + 1, params: { ...s.p, model: 'mlp' }, metrics: { trainAcc: acc(B, trn), testAcc: acc(B, te), params: B.paramCount() }, curve: MFA.down(s.lossB), curveName: 'Loss' });
           s.flow.mark('train'); history(); s.inqObj.update(); hints();
         }
       };
@@ -101,7 +101,7 @@
     }
     function history() {
       const el = $('#mp-hist'); if (!el) return;
-      el.innerHTML = MFA.historyHtml(S().runs, [{ k: 'set', label: ['資料', 'Data'], f: v => v === 'ripe' ? tr('香蕉', 'banana') : tr('蘋果橘子', 'apple/orange') }, { k: 'model', label: ['模型', 'Model'], f: v => v === 'mlp' ? 'MLP' : tr('邏輯斯', 'logistic') }, { k: 'layers', label: ['層', 'Layers'] }, { k: 'neurons', label: ['神經元', 'Neurons'] }, { k: 'act', label: ['激活', 'Act.'] }, { k: 'epochs', label: ['回合', 'Epochs'] },
+      MFA.renderHistory(el, ID, S().runs, [{ k: 'set', label: ['資料', 'Data'], f: v => v === 'ripe' ? tr('香蕉', 'banana') : tr('蘋果橘子', 'apple/orange') }, { k: 'model', label: ['模型', 'Model'], f: v => v === 'mlp' ? 'MLP' : tr('邏輯斯', 'logistic') }, { k: 'layers', label: ['層', 'Layers'] }, { k: 'neurons', label: ['神經元', 'Neurons'] }, { k: 'act', label: ['激活', 'Act.'] }, { k: 'epochs', label: ['回合', 'Epochs'] },
         { k: 'params', m: 1, label: ['參數', 'Params'] }, { k: 'trainAcc', m: 1, label: ['訓練準確', 'Train'], f: pct }, { k: 'testAcc', m: 1, label: ['測試準確', 'Test'], f: pct }]);
     }
     const lab = {
@@ -161,7 +161,7 @@
     ];
     function S() {
       const s = MFA.store[ID] = MFA.store[ID] || {};
-      if (!s.p) { s.p = { bottleneck: 2, hidden: 8, epochs: 300, lr: 0.01, spread: 1, seed: 4 }; s.runs = []; s.pick = 0; s.colorBy = 'kmeans'; }
+      if (!s.p) { s.p = { bottleneck: 2, hidden: 8, epochs: 300, lr: 0.01, spread: 1, seed: 4 }; s.runs = []; s.pick = 0; s.colorBy = 'kmeans'; MFA.restore(ID, s); }
       return s;
     }
     function makeData(s) {
@@ -247,11 +247,11 @@
           for (let b = 0; b < idx.length; b += 32) { const B = idx.slice(b, b + 32).map(i => s.X[i]); tot += s.model.trainBatch(B, B, s.p.lr) * B.length; }
           s.loss.push(tot / idx.length);
         }
-        evaluate(s); draw();
+        evaluate(s); draw(); MFA.busy('#ae-train', s.loss.length / E);
         if (s.loss.length < E) anim = requestAnimationFrame(tick);
         else {
-          anim = null; const b = $('#ae-train'); if (b) b.disabled = false;
-          s.runs.push({ id: s.runs.length + 1, params: { ...s.p }, metrics: { recon: s.loss[s.loss.length - 1], latent: s.res.latent, raw2: s.res.raw2, raw6: s.res.raw6 } });
+          anim = null; MFA.busy('#ae-train', null);
+          s.runs.push({ id: s.runs.length + 1, params: { ...s.p }, metrics: { recon: s.loss[s.loss.length - 1], latent: s.res.latent, raw2: s.res.raw2, raw6: s.res.raw6 }, curve: MFA.down(s.loss), curveName: ['重建誤差', 'Reconstruction error'] });
           s.flow.mark('train'); history(); s.inqObj.update(); hints();
         }
       };
@@ -259,7 +259,7 @@
     }
     function history() {
       const el = $('#ae-hist'); if (!el) return;
-      el.innerHTML = MFA.historyHtml(S().runs, [{ k: 'bottleneck', label: ['瓶頸', 'Bottleneck'] }, { k: 'hidden', label: ['隱藏', 'Hidden'] }, { k: 'epochs', label: ['回合', 'Epochs'] }, { k: 'spread', label: ['分散', 'Spread'] },
+      MFA.renderHistory(el, ID, S().runs, [{ k: 'bottleneck', label: ['瓶頸', 'Bottleneck'] }, { k: 'hidden', label: ['隱藏', 'Hidden'] }, { k: 'epochs', label: ['回合', 'Epochs'] }, { k: 'spread', label: ['分散', 'Spread'] },
         { k: 'recon', m: 1, label: ['重建誤差', 'Recon.'], f: v => fmt(v, 3) }, { k: 'latent', m: 1, label: ['AE 一致度', 'AE match'], f: pct }, { k: 'raw2', m: 1, label: ['2 欄一致度', '2-col match'], f: pct }]);
     }
     const lab = {
@@ -312,7 +312,7 @@
     const ID = 'dqn';
     function S() {
       const s = MFA.store[ID] = MFA.store[ID] || {};
-      if (!s.p) { s.p = { enc: 'onehot', hidden: 32, episodes: 200, lr: 0.01, gamma: 0.9, sync: 100, seed: 2 }; s.runs = []; reset(s); }
+      if (!s.p) { s.p = { enc: 'onehot', hidden: 32, episodes: 200, lr: 0.01, gamma: 0.9, sync: 100, seed: 2 }; s.runs = []; reset(s); MFA.restore(ID, s); }
       return s;
     }
     function mapInfo() { const r = MFA.store.road; return r ? { cells: r.cells.slice(), start: r.start.slice() } : { cells: MFA.ROAD_DEFAULT.cells.slice(), start: [0, 0] }; }
@@ -355,7 +355,8 @@
         MFA.py(`    target = r + ${p.gamma} * target_net(s2).max(1).values * (1 - done)`, '目標值公式和 Q-learning 完全相同，只是「下一格的價值」改由網路估計。', 'Same target formula as Q-learning; the next-state value now comes from a network.'),
         MFA.py('    loss = ((q_net(s).gather(1, a) - target) ** 2).mean()', '損失：網路的 Q 值和目標值差多少。', 'Loss: how far the network’s Q-value is from the target.'),
         MFA.py('    opt.zero_grad(); loss.backward(); opt.step()'),
-        MFA.py(`    if step % ${p.sync} == 0: target_net.load_state_dict(q_net.state_dict())`, `每 ${p.sync} 步同步一次目標網路。`, `Sync the target network every ${p.sync} steps.`)
+        MFA.py(`    if step % ${p.sync} == 0: target_net.load_state_dict(q_net.state_dict())`, `每 ${p.sync} 步同步一次目標網路。`, `Sync the target network every ${p.sync} steps.`),
+        MFA.py('    if episode % 10 == 9 and evaluate(q_net) > best_score: best = copy.deepcopy(q_net)', 'DQN 訓練容易忽好忽壞，所以每 10 回合測一次，保留表現最好的網路（checkpoint）。', 'DQN training is unstable, so every 10 episodes we test the policy and keep the best network (checkpoint).')
       ]);
     }
     function hints() {
@@ -376,7 +377,7 @@
       const nIn = s.p.enc === 'onehot' ? 36 : 2;
       s.net = new ML.MLP([nIn, s.p.hidden, 4], { act: 'relu', out: 'linear', seed: s.p.seed });
       const target = s.net.clone(); s.Q = Array.from({ length: 36 }, () => [0, 0, 0, 0]);
-      s.retD = []; s.retT = []; s.lossD = []; const mem = []; let steps = 0;
+      s.retD = []; s.retT = []; s.lossD = []; const mem = []; let steps = 0; let best = null;
       const E = s.p.episodes; $('#dq-train').disabled = true;
       const epsAt = e => Math.max(0.05, 1 - e / (0.6 * E));
       const pick = (q, eps) => r() < eps ? Math.floor(r() * 4) : ML.argmax(q);
@@ -407,13 +408,16 @@
             if (o.done) break;
           }
           s.retD.push(ret); s.lossD.push(lc ? ls / lc : NaN);
+          if ((e + 1) % 10 === 0) { const g = ML.greedyRollout(env, st2 => s.net.predict(enc(s, st2)), 40); if (!best || g.ret > best.ret) best = { ret: g.ret, net: s.net.clone() }; }
         }
-        drawGrids();
+        drawGrids(); MFA.busy('#dq-train', s.retD.length / E);
         if (s.retD.length < E) anim = requestAnimationFrame(tick);
         else {
-          anim = null; const b = $('#dq-train'); if (b) b.disabled = false;
+          anim = null; MFA.busy('#dq-train', null);
+          // checkpoint: keep the network snapshot whose greedy policy scored best (standard practice for unstable DQN training)
+          if (best) { const gNow = ML.greedyRollout(env, st2 => s.net.predict(enc(s, st2)), 40); if (best.ret > gNow.ret) s.net = best.net; }
           const gD = ML.greedyRollout(env, st2 => s.net.predict(enc(s, st2)), 40), gT = ML.greedyRollout(env, st2 => s.Q[st2], 40);
-          s.runs.push({ id: s.runs.length + 1, params: { ...s.p, map: mi.cells.join('') }, metrics: { dqnRet: gD.ret, dqnReach: gD.reached ? 1 : 0, tabRet: gT.ret, params: s.net.paramCount() } });
+          s.runs.push({ id: s.runs.length + 1, params: { ...s.p, map: mi.cells.join('') }, metrics: { dqnRet: gD.ret, dqnReach: gD.reached ? 1 : 0, tabRet: gT.ret, params: s.net.paramCount() }, curve: MFA.down(MFA.smooth(s.retD, 15)), curveName: ['DQN 每回合總獎勵', 'DQN return per episode'] });
           s.flow.mark('train'); history(); s.inqObj.update(); hints();
         }
       };
@@ -421,7 +425,7 @@
     }
     function history() {
       const el = $('#dq-hist'); if (!el) return;
-      el.innerHTML = MFA.historyHtml(S().runs, [{ k: 'enc', label: ['輸入', 'Input'], f: v => v === 'onehot' ? 'one-hot' : 'x,y' }, { k: 'hidden', label: ['隱藏', 'Hidden'] }, { k: 'episodes', label: ['回合', 'Episodes'] },
+      MFA.renderHistory(el, ID, S().runs, [{ k: 'enc', label: ['輸入', 'Input'], f: v => v === 'onehot' ? 'one-hot' : 'x,y' }, { k: 'hidden', label: ['隱藏', 'Hidden'] }, { k: 'episodes', label: ['回合', 'Episodes'] },
         { k: 'params', m: 1, label: ['參數', 'Params'] }, { k: 'dqnReach', m: 1, label: ['DQN 抵達', 'DQN reach'], f: v => v ? '✅' : '❌' }, { k: 'dqnRet', m: 1, label: ['DQN 總獎勵', 'DQN return'], f: v => fmt(v, 1) }, { k: 'tabRet', m: 1, label: ['Q 表總獎勵', 'Table return'], f: v => fmt(v, 1) }]);
     }
     const lab = {

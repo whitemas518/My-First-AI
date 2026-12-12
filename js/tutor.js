@@ -24,6 +24,16 @@
       $('#fab').onclick = () => { el.classList.toggle('open'); T.repaint(); };
       T.repaint();
     },
+    nudge(msg) {
+      if (MFA.ls.get('mfa.nudge.off')) return;
+      const el = $('#tutor'); if (el && el.classList.contains('open')) { T.msgs.push({ role: 'assistant', content: msg }); T.repaint(); return; }
+      let b = $('#nudge'); if (!b) { b = document.createElement('div'); b.id = 'nudge'; document.body.appendChild(b); }
+      b.innerHTML = `<button class="x" aria-label="close">✕</button><div class="tx">🤖 ${esc(msg)}</div><button class="btn sm go">${tr('問助教', 'Ask the tutor')}</button>`;
+      b.classList.add('open');
+      b.querySelector('.x').onclick = () => b.classList.remove('open');
+      b.querySelector('.go').onclick = () => { b.classList.remove('open'); T.msgs.push({ role: 'assistant', content: msg }); $('#tutor').classList.add('open'); T.repaint(); };
+      clearTimeout(T._nt); T._nt = setTimeout(() => b.classList.remove('open'), 15000);
+    },
     repaint() {
       const el = $('#tutor'); if (!el) return; const hasKey = !!T.key();
       el.innerHTML = `<div class="hd">🤖 ${tr('AI 助教', 'AI tutor')} <span class="pill">${hasKey ? 'Claude' : tr('內建提示模式', 'built-in hints')}</span><span class="spacer"></span><button class="iconbtn" id="tu-set">⚙️</button><button class="iconbtn" id="tu-x">✕</button></div>

@@ -194,3 +194,42 @@ canvas{display:block;max-width:100%}
 .flow-tip{background:#fff;border:1px dashed var(--terra);border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:.92rem;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .flash-target{animation:flashT 1.6s ease}
 @keyframes flashT{0%,40%{box-shadow:0 0 0 4px var(--peach)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* ---------- extras: tour, demo, compare, mobile ---------- */
+.flow .st.done b::after{content:" ✓"}
+.card{position:relative}
+.sec-label.toggle{cursor:pointer;user-select:none}
+.sec-label.toggle::after{content:" ▾";font-size:.8em}
+.card.collapsed .sec-label.toggle::after{content:" ▸"}
+.card.collapsed > *:not(.sec-label):not(.fs-btn){display:none !important}
+.card.collapsed{padding-bottom:6px}
+.card.collapsed .fs-btn{display:none}
+.fs-btn{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--brown);font-size:1rem;cursor:pointer;line-height:1}
+.card.full{position:fixed;inset:0;z-index:95;margin:0;border-radius:0;overflow:auto;padding:16px 16px 40px}
+body.noscroll{overflow:hidden}
+.tour-hi{position:relative;z-index:56;box-shadow:0 0 0 4px var(--terra),0 0 0 9999px #3b2a1e55 !important;border-radius:12px;transition:box-shadow .2s}
+#tour{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:96;width:min(460px,calc(100vw - 20px))}
+#tour.open{display:block}
+#tour .tb{background:#fff;border:2px solid var(--terra);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #0004}
+#demo-banner{display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:94;background:var(--brown);color:#fff;padding:8px 14px;border-radius:14px;box-shadow:0 6px 20px #0004;width:max-content;max-width:calc(100vw - 20px);font-size:.92rem}
+#demo-banner.open{display:block}
+#demo-banner .btn{margin-left:8px}
+.modal{display:none;position:fixed;inset:0;z-index:97}
+.modal.open{display:block}
+.modal .shade{position:absolute;inset:0;background:#3b2a1e88}
+.modal .box{position:relative;margin:10vh auto 0;width:min(520px,calc(100vw - 24px));background:#fff;border-radius:16px;padding:16px;box-shadow:0 10px 30px #0005}
+#nudge{display:none;position:fixed;right:12px;bottom:72px;z-index:65;width:min(320px,calc(100vw - 24px));background:#fff;border:2px solid var(--terra);border-radius:14px;padding:12px 12px 10px;box-shadow:0 8px 24px #0003;font-size:.9rem}
+#nudge.open{display:block;animation:flashT .6s}
+#nudge .x{position:absolute;top:4px;right:6px;border:none;background:none;font-size:1rem;cursor:pointer;color:var(--muted)}
+#nudge .tx{margin:0 14px 8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:.85rem}
+.chip.on{background:var(--s3bg);border-color:#bfe0d6;color:var(--s3);font-weight:700}
+.progbar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.progbar > div{height:100%;background:var(--s3)}
+@media(max-width:640px){
+  .fab{padding:0;width:52px;height:52px;font-size:1.5rem;right:10px;bottom:10px;opacity:.92}
+  .fab .fab-t{display:none}
+  .tutor{bottom:68px}
+  main{padding-bottom:80px}
+}

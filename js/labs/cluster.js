@@ -15,7 +15,7 @@
   };
   function S() {
     const s = MFA.store[ID] = MFA.store[ID] || {};
-    if (!s.p) { s.p = { k: 3, n: 120, spread: 1, init: 'k-means++', std: 'off', fx: 'dining', fy: 'shopping', seed: 3 }; s.runs = []; s.showTruth = false; }
+    if (!s.p) { s.p = { k: 3, n: 120, spread: 1, init: 'k-means++', std: 'off', fx: 'dining', fy: 'shopping', seed: 3 }; s.runs = []; s.showTruth = false; MFA.restore(ID, s); }
     return s;
   }
   function makeData(s) {
@@ -128,7 +128,7 @@
   }
   function history() {
     const el = $('#cl-hist'); if (!el) return;
-    el.innerHTML = MFA.historyHtml(S().runs, [{ k: 'k', label: ['K'] }, { k: 'fx', label: ['X'], f: v => esc(L(FEATS[v].short)) }, { k: 'fy', label: ['Y'], f: v => esc(L(FEATS[v].short)) }, { k: 'std', label: ['標準化', 'Std'] }, { k: 'init', label: ['初始化', 'Init'] }, { k: 'spread', label: ['分散', 'Spread'] },
+    MFA.renderHistory(el, ID, S().runs, [{ k: 'k', label: ['K'] }, { k: 'fx', label: ['X'], f: v => esc(L(FEATS[v].short)) }, { k: 'fy', label: ['Y'], f: v => esc(L(FEATS[v].short)) }, { k: 'std', label: ['標準化', 'Std'] }, { k: 'init', label: ['初始化', 'Init'] }, { k: 'spread', label: ['分散', 'Spread'] },
       { k: 'inertia', m: 1, label: ['inertia'], f: v => fmt(v, v > 100 ? 0 : 2) }, { k: 'purity', m: 1, label: ['一致度', 'Match'], f: pct }, { k: 'iters', m: 1, label: ['輪數', 'Iters'] }]);
   }
   function elbow() {
@@ -200,6 +200,7 @@
       $('#cl-step').onclick = () => { stop(); step(s); refresh(); };
       $('#cl-run').onclick = () => {
         if (timer) return stop();
+        if (s.p.fx === s.p.fy) return MFA.toast(tr('X 和 Y 是同一個特徵，請換一個', 'X and Y are the same feature — pick another'));
         if (s.converged) initC(s);
         $('#cl-run').textContent = '⏸ ' + tr('暫停', 'Pause');
         timer = setInterval(() => { step(s); refresh(); if (s.converged) stop(); }, 380);

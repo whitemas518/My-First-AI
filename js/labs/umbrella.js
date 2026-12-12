@@ -8,7 +8,7 @@
   };
   function S() {
     const s = MFA.store[ID] = MFA.store[ID] || {};
-    if (!s.p) { s.p = { who: 'ming', hidden: 0, act: 'tanh', lr: 0.5, epochs: 300, n: 60, seed: 5 }; s.runs = []; s.today = [70, 60]; }
+    if (!s.p) { s.p = { who: 'ming', hidden: 0, act: 'tanh', lr: 0.5, epochs: 300, n: 60, seed: 5 }; s.runs = []; s.today = [70, 60]; MFA.restore(ID, s); }
     return s;
   }
   const toX = (r, c) => [(r / 100 - 0.5) * 2, (c / 100 - 0.5) * 2];
@@ -160,7 +160,7 @@ ${w.map((wi, i) => `   w_${names[i]}: ${fmt(wi, 3)} → ${fmt(w2[i], 3)}`).join(
   }
   function history() {
     const el = $('#um-hist'); if (!el) return;
-    el.innerHTML = MFA.historyHtml(S().runs, [{ k: 'who', label: ['資料', 'Data'], f: v => v === 'mei' ? tr('小美', 'Mei') : tr('小明', 'Ming') }, { k: 'hidden', label: ['隱藏神經元', 'Hidden'] }, { k: 'act', label: ['激活', 'Act.'] }, { k: 'lr', label: ['學習率', 'LR'] }, { k: 'epochs', label: ['回合', 'Epochs'] },
+    MFA.renderHistory(el, ID, S().runs, [{ k: 'who', label: ['資料', 'Data'], f: v => v === 'mei' ? tr('小美', 'Mei') : tr('小明', 'Ming') }, { k: 'hidden', label: ['隱藏神經元', 'Hidden'] }, { k: 'act', label: ['激活', 'Act.'] }, { k: 'lr', label: ['學習率', 'LR'] }, { k: 'epochs', label: ['回合', 'Epochs'] },
       { k: 'loss', m: 1, label: ['Loss'], f: v => fmt(v, 3) }, { k: 'acc', m: 1, label: ['準確率', 'Acc.'], f: pct }]);
   }
   let anim = null;
@@ -171,11 +171,11 @@ ${w.map((wi, i) => `   w_${names[i]}: ${fmt(wi, 3)} → ${fmt(w2[i], 3)}`).join(
     $('#um-train').disabled = true;
     const tick = () => {
       for (let k = 0; k < per && s.loss.length < E; k++) { s.loss.push(s.model.trainBatch(X, Y, s.p.lr)); if (s.loss.length % every === 0) s.snaps.push(snap(s.model, s.loss.length)); }
-      refresh();
+      refresh(); MFA.busy('#um-train', s.loss.length / E);
       if (s.loss.length < E) anim = requestAnimationFrame(tick);
       else {
-        anim = null; const b = $('#um-train'); if (b) b.disabled = false;
-        s.runs.push({ id: s.runs.length + 1, params: { ...s.p }, metrics: { loss: meanLoss(s), acc: acc(s) } });
+        anim = null; MFA.busy('#um-train', null);
+        s.runs.push({ id: s.runs.length + 1, params: { ...s.p }, metrics: { loss: meanLoss(s), acc: acc(s) }, curve: MFA.down(s.loss), curveName: 'Loss' });
         s.flow.mark('train'); history(); s.inqObj.update(); refresh();
       }
     };

@@ -40,7 +40,7 @@
   MFA.LM = LM;
   function lmStore() {
     const s = MFA.store.nexttoken = MFA.store.nexttoken || {};
-    if (!s.p) { s.p = { n: 2, temp: 0.8, len: 30 }; s.lang = MFA.lang; s.corpus = MFA.lang === 'en' ? CORPUS_EN : CORPUS_ZH; s.runs = []; s.gen = []; s.prompt = MFA.lang === 'en' ? 'we' : '我們'; }
+    if (!s.p) { s.p = { n: 2, temp: 0.8, len: 30 }; s.lang = MFA.lang; s.corpus = MFA.lang === 'en' ? CORPUS_EN : CORPUS_ZH; s.runs = []; s.gen = []; s.prompt = MFA.lang === 'en' ? 'we' : '我們'; MFA.restore('nexttoken', s, ['corpus', 'lang', 'prompt']); }
     return s;
   }
   function ensureModel(s) {
@@ -84,7 +84,7 @@
     }
     function history() {
       const el = $('#nt-hist'); if (!el) return;
-      el.innerHTML = MFA.historyHtml(S().runs, [{ k: 'n', label: ['上下文長度 n', 'Context n'] }, { k: 'temp', label: ['溫度', 'Temp.'] }, { k: 'corpus', label: ['語料字數', 'Corpus'] }, { k: 'copy', m: 1, label: ['照抄比例', 'Copied'], f: pct }, { k: 'text', m: 1, label: ['生成開頭', 'Output'], f: v => `<span style="white-space:normal">${esc(v)}…</span>` }]);
+      MFA.renderHistory(el, ID, S().runs, [{ k: 'n', label: ['上下文長度 n', 'Context n'] }, { k: 'temp', label: ['溫度', 'Temp.'] }, { k: 'corpus', label: ['語料字數', 'Corpus'] }, { k: 'copy', m: 1, label: ['照抄比例', 'Copied'], f: pct }, { k: 'text', m: 1, label: ['生成開頭', 'Output'], f: v => `<span style="white-space:normal">${esc(v)}…</span>` }]);
     }
     function code() {
       const s = S(), p = s.p;
@@ -170,7 +170,7 @@
     let rng = ML.rng(Date.now() % 1e6 + 7);
     function S() {
       const s = MFA.store[ID] = MFA.store[ID] || {};
-      if (!s.p) { s.p = { beta: 1.5, rounds: 0 }; s.bias = {}; s.runs = []; s.pair = null; s.kw = MFA.lang === 'en' ? 'learn' : '學習'; }
+      if (!s.p) { s.p = { beta: 1.5, rounds: 0 }; s.bias = {}; s.runs = []; s.pair = null; s.kw = MFA.lang === 'en' ? 'learn' : '學習'; MFA.restore(ID, s, ['bias', 'kw']); }
       return s;
     }
     function lm() { const s = lmStore(); return { s, m: ensureModel(s) }; }
@@ -217,7 +217,7 @@
     }
     function history() {
       const el = $('#pf-hist'); if (!el) return;
-      el.innerHTML = MFA.historyHtml(S().runs, [{ k: 'kw', label: ['偏好關鍵字', 'Keyword'] }, { k: 'rounds', label: ['回饋次數', 'Rounds'] }, { k: 'beta', label: ['偏好強度 β', 'Strength β'] }, { k: 'base', m: 1, label: ['原始比例', 'Original'], f: pct }, { k: 'rate', m: 1, label: ['調整後比例', 'Adjusted'], f: pct }]);
+      MFA.renderHistory(el, ID, S().runs, [{ k: 'kw', label: ['偏好關鍵字', 'Keyword'] }, { k: 'rounds', label: ['回饋次數', 'Rounds'] }, { k: 'beta', label: ['偏好強度 β', 'Strength β'] }, { k: 'base', m: 1, label: ['原始比例', 'Original'], f: pct }, { k: 'rate', m: 1, label: ['調整後比例', 'Adjusted'], f: pct }]);
     }
     function code() {
       const s = S();

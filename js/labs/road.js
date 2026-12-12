@@ -17,6 +17,7 @@
     if (!s.p) {
       s.p = { alpha: 0.5, gamma: 0.9, eps: 0.2, episodes: 200, goal: 10, trap: -10, step: -0.1, seed: 1 };
       s.cells = DEFAULT.slice(); s.start = [0, 0]; s.runs = []; s.tool = 'inspect'; s.sel = null; resetQ(s);
+      MFA.restore(ID, s, ['cells', 'start']);
     }
     return s;
   }
@@ -115,7 +116,7 @@
   }
   function history() {
     const el = $('#rd-hist'); if (!el) return;
-    el.innerHTML = MFA.historyHtml(S().runs, [{ k: 'episodes', label: ['回合', 'Episodes'] }, { k: 'alpha', label: ['α'] }, { k: 'gamma', label: ['γ'] }, { k: 'eps', label: ['ε'] }, { k: 'step', label: ['每步', 'Step r'] }, { k: 'trap', label: ['坑洞', 'Trap r'] },
+    MFA.renderHistory(el, ID, S().runs, [{ k: 'episodes', label: ['回合', 'Episodes'] }, { k: 'alpha', label: ['α'] }, { k: 'gamma', label: ['γ'] }, { k: 'eps', label: ['ε'] }, { k: 'step', label: ['每步', 'Step r'] }, { k: 'trap', label: ['坑洞', 'Trap r'] },
       { k: 'reached', m: 1, label: ['抵達', 'Reached'], f: v => v ? '✅' : '❌' }, { k: 'greedyRet', m: 1, label: ['策略總獎勵', 'Policy return'], f: v => fmt(v, 1) }, { k: 'pathLen', m: 1, label: ['步數', 'Steps'] }]);
   }
   function refresh() { drawGrid(); charts(); inspect(); hints(); }
@@ -127,12 +128,12 @@
     $('#rd-train').disabled = true;
     const tick = () => {
       for (let k = 0; k < per && s.epRet.length < E; k++) episode(s, e, r);
-      drawGrid(); charts();
+      drawGrid(); charts(); MFA.busy('#rd-train', s.epRet.length / E);
       if (s.epRet.length < E) anim = requestAnimationFrame(tick);
       else {
-        anim = null; const b = $('#rd-train'); if (b) b.disabled = false;
+        anim = null; MFA.busy('#rd-train', null);
         const g = greedy(s); s.path = g.path;
-        s.runs.push({ id: s.runs.length + 1, params: { ...s.p, map: s.cells.join('') }, metrics: { reached: g.reached ? 1 : 0, greedyRet: g.ret, pathLen: g.reached ? g.path.length - 1 : '–' } });
+        s.runs.push({ id: s.runs.length + 1, params: { ...s.p, map: s.cells.join('') }, metrics: { reached: g.reached ? 1 : 0, greedyRet: g.ret, pathLen: g.reached ? g.path.length - 1 : '–' }, curve: MFA.down(MFA.smooth(s.epRet, 20)), curveName: ['每回合總獎勵', 'Return per episode'] });
         s.flow.mark('train'); history(); s.inqObj.update(); refresh();
       }
     };

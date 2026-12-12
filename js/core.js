@@ -12,7 +12,7 @@
   MFA.ls = store('localStorage'); MFA.ss = store('sessionStorage');
   MFA.lang = MFA.ls.get('mfa.lang') || ((navigator.language || '').startsWith('zh') ? 'zh' : 'zh');
   MFA.tr = (zh, en) => (MFA.lang === 'en' ? en : zh);
-  MFA.L = a => (Array.isArray(a) ? MFA.tr(a[0], a[1]) : a);
+  MFA.L = a => (Array.isArray(a) ? (a.length > 1 ? MFA.tr(a[0], a[1]) : a[0]) : a);
   const tr = MFA.tr;
   MFA.store = {};          // per-lab state survives language switches & navigation
   MFA.labs = {};           // registered labs
@@ -93,7 +93,7 @@
   // ---------- inquiry flow bar ----------
   MFA.STEPS = [['ask', '提出問題', 'Ask'], ['predict', '預測結果', 'Predict'], ['control', '控制變因', 'Control'], ['train', '實際訓練', 'Train'], ['compare', '比較', 'Compare'], ['explain', '解釋', 'Explain']];
   MFA.Flow = class {
-    constructor(labId) { this.labId = labId; const s = MFA.store[labId] = MFA.store[labId] || {}; s.flow = s.flow || { ask: true }; this.done = s.flow; }
+    constructor(labId) { this.labId = labId; const s = MFA.store[labId] = MFA.store[labId] || {}; const prev = s.flow && s.flow.done ? s.flow.done : s.flow; this.done = prev || { ask: true }; s.flow = this.done; }
     html() {
       return `<div class="flow" data-flow="${this.labId}">${MFA.STEPS.map((s, i) => `<button type="button" class="st" data-step="${s[0]}"><b>${i + 1}</b>${tr(s[1], s[2])}</button>`).join('')}</div>
         <div class="flow-tip" data-flowtip="${this.labId}"></div>`;
@@ -309,7 +309,7 @@
     MFA.current = lab ? lab : null;
     document.documentElement.lang = MFA.lang === 'en' ? 'en' : 'zh-Hant';
     try {
-      if (lab) { MFA.logEvent(route, 'open'); lab.render(main); }
+      if (lab) { MFA.logEvent(route, 'open'); lab.render(main); if (MFA.enhance) MFA.enhance(main, lab); }
       else (MFA.pages[route] || MFA.pages.home)(main);
     } catch (e) { console.error(e); main.innerHTML = `<div class="card">⚠ ${MFA.esc(e.message)}</div>`; }
     MFA.renderChrome();
@@ -323,7 +323,7 @@
       out.push({ grp: `0${s} ${MFA.L(MFA.STAGES[s].name)}`, color: `var(--s${s})` });
       Object.values(MFA.labs).filter(l => l.stage === s).forEach(l => out.push({ id: l.id, label: `${l.icon || ''} ${MFA.L(l.title)}`, lab: true }));
     });
-    out.push({ grp: tr('其他', 'More') }, { id: 'test', label: tr('📝 前測／後測', '📝 Pre/post test') }, { id: 'about', label: tr('ℹ️ 關於本作品', 'ℹ️ About') });
+    out.push({ grp: tr('其他', 'More') }, { id: 'map', label: tr('🗺️ 學習地圖', '🗺️ Learning map') }, { id: 'test', label: tr('📝 前測／後測', '📝 Pre/post test') }, { id: 'teacher', label: tr('🏫 教師／課堂使用說明', '🏫 For teachers') }, { id: 'about', label: tr('ℹ️ 關於本作品', 'ℹ️ About') });
     return out;
   };
   MFA.refreshNav = function () {
@@ -338,7 +338,7 @@
   MFA.renderChrome = function () {
     MFA.$('#langBtn').textContent = MFA.lang === 'en' ? '中文' : 'EN';
     MFA.$('#menuBtn').textContent = tr('☰ 實驗室', '☰ Labs');
-    MFA.$('#fab').textContent = tr('🤖 AI 助教', '🤖 AI tutor');
+    MFA.$('#fab').innerHTML = `🤖<span class="fab-t"> ${tr('AI 助教', 'AI tutor')}</span>`; MFA.$('#fab').setAttribute('aria-label', tr('AI 助教', 'AI tutor'));
     MFA.$('footer').innerHTML = `<div class="disclaimer">${tr('本作品為創意構想之原型，平台功能持續開發中，教育成效尚待實作驗證。', 'This is a prototype of a creative concept. Features are still in development and educational effectiveness has not yet been verified.')}</div>
       <div>${tr('團隊：原力覺醒 · 2026 年電機資訊學院專題暨創意構想競賽（微星盃）', 'Team: 原力覺醒 (Force Awakens) · 2026 EECS Project & Creative Concept Competition')}</div>
       <div>${tr('所有模型都在你的瀏覽器裡真實訓練，不會上傳任何資料。', 'Every model is trained for real inside your browser; no data is uploaded.')}</div>
