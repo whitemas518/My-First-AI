@@ -94,12 +94,47 @@
   MFA.STEPS = [['ask', '提出問題', 'Ask'], ['predict', '預測結果', 'Predict'], ['control', '控制變因', 'Control'], ['train', '實際訓練', 'Train'], ['compare', '比較', 'Compare'], ['explain', '解釋', 'Explain']];
   MFA.Flow = class {
     constructor(labId) { this.labId = labId; const s = MFA.store[labId] = MFA.store[labId] || {}; s.flow = s.flow || { ask: true }; this.done = s.flow; }
-    html() { return `<div class="flow" data-flow="${this.labId}">${MFA.STEPS.map((s, i) => `<div class="st" data-step="${s[0]}"><b>${i + 1}</b>${tr(s[1], s[2])}</div>`).join('')}</div>`; }
+    html() {
+      return `<div class="flow" data-flow="${this.labId}">${MFA.STEPS.map((s, i) => `<button type="button" class="st" data-step="${s[0]}"><b>${i + 1}</b>${tr(s[1], s[2])}</button>`).join('')}</div>
+        <div class="flow-tip" data-flowtip="${this.labId}"></div>`;
+    }
+    // where each step happens on the page
+    target(step) {
+      const main = MFA.$('main');
+      const inq = MFA.$(`#inq-${this.labId}`, main);
+      const byLabel = words => { const l = MFA.$$('.sec-label', main).find(e => words.some(w => e.textContent.includes(w))); return l ? l.closest('.card') : null; };
+      if (step === 'ask' || step === 'predict') return inq;
+      if (step === 'explain') return inq ? MFA.$('.verdict-box', inq) : null;
+      if (step === 'control') return byLabel(['控制變因', 'Settings']);
+      if (step === 'train') return MFA.$('.btns .btn.go', main);
+      if (step === 'compare') { const h = MFA.$('[id$="-hist"]', main); return h ? h.closest('.card') : null; }
+    }
+    go(step) {
+      const el = this.target(step); if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.remove('flash-target'); void el.offsetWidth; el.classList.add('flash-target');
+    }
     mark(step) { if (!this.done[step]) { this.done[step] = true; if (step === 'train') MFA.logEvent(this.labId, 'train'); if (step === 'explain') { MFA.logEvent(this.labId, 'explain'); MFA.refreshNav(); } } else if (step === 'train') MFA.logEvent(this.labId, 'train'); this.paint(); }
     paint() {
       const el = MFA.$(`[data-flow="${this.labId}"]`); if (!el) return;
       let nowSet = false;
-      MFA.$$('.st', el).forEach(d => { const k = d.dataset.step; d.classList.toggle('done', !!this.done[k]); const isNow = !this.done[k] && !nowSet; if (isNow) nowSet = true; d.classList.toggle('now', isNow); });
+      let now = null;
+      MFA.$$('.st', el).forEach(d => { const k = d.dataset.step; d.classList.toggle('done', !!this.done[k]); const isNow = !this.done[k] && !nowSet; if (isNow) { nowSet = true; now = k; } d.classList.toggle('now', isNow); d.onclick = () => this.go(k); });
+      const TIPS = {
+        ask: ['閱讀左邊的「探究問題」，也可以用下拉選單換一個問題。', 'Read the inquiry question on the left; you can switch questions in the drop-down.'],
+        predict: ['在「探究問題」卡片裡，先選一個你猜的結果。', 'In the inquiry card, pick what you think will happen.'],
+        control: ['在「控制變因」卡片裡，只調整問題提到的那一個設定。', 'In the Settings card, change only the setting the question mentions.'],
+        train: ['按橘色的「▶ 訓練」按鈕，讓模型真的學一次。', 'Press the orange ▶ Train button to really train the model.'],
+        compare: ['把同一個設定改成不同的值，再訓練一次。兩次結果會列在「比較：歷次紀錄」。', 'Change the same setting to another value and train again. Both runs appear in “Compare: run history”.'],
+        explain: ['回到「探究問題」卡片，看你的預測對不對，並展開「為什麼？」。', 'Go back to the inquiry card to see if your prediction was right, and open “Why?”.']
+      };
+      const tip = MFA.$(`[data-flowtip="${this.labId}"]`);
+      if (tip) {
+        tip.innerHTML = now
+          ? `👉 <b>${tr('下一步', 'Next')}：${tr(MFA.STEPS.find(x => x[0] === now)[1], MFA.STEPS.find(x => x[0] === now)[2])}</b>　${MFA.L(TIPS[now])} <button type="button" class="btn sm dark">${tr('帶我去', 'Take me there')}</button><span class="small">　${tr('（上面六格是探究進度，可以直接點）', '(the six boxes above show your progress; tap any of them)')}</span>`
+          : `🎉 <b>${tr('這個問題完成了！', 'Inquiry complete!')}</b> ${tr('在「探究問題」的下拉選單換一題，或到下一個實驗室。', 'Pick another question from the drop-down, or move on to the next lab.')}`;
+        const b = MFA.$('button', tip); if (b) b.onclick = () => this.go(now);
+      }
     }
   };
 
@@ -143,8 +178,8 @@
       const pred = this.st.pred[q.id];
       const fv = q.fmtVar || (v => v), fm = q.fmtMetric || (v => MFA.fmt(v));
       const vn = MFA.L(q.varName), mn = MFA.L(q.metricName);
-      if (!pred) { box.innerHTML = `<div class="verdict wait">👆 ${tr('先選一個預測，再開始實驗。', 'Pick a prediction first, then experiment.')}</div>`; return; }
       if (runs.length >= 2) this.flow.mark('compare');
+      if (!pred) { box.innerHTML = `<div class="verdict wait">👆 ${tr('先選一個預測（上面三個選項之一），比較結果和解釋才會出現在這裡。', 'Pick a prediction above first; the comparison and explanation will appear here.')}</div>`; return; }
       let a = null, b = null;
       if (q.kind === 'cat') {
         const latest = {}; runs.forEach(r => { latest[String(r.params[q.var])] = r; });

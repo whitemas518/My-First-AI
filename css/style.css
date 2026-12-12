@@ -189,3 +189,8 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--brown)}
 main{overflow-x:hidden}
 .gw.small-q .qv{display:none}
 canvas{display:block;max-width:100%}
+.flow .st{font-family:inherit;cursor:pointer}
+.flow .st:hover{border-color:var(--terra)}
+.flow-tip{background:#fff;border:1px dashed var(--terra);border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:.92rem;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.flash-target{animation:flashT 1.6s ease}
+@keyframes flashT{0%,40%{box-shadow:0 0 0 4px var(--peach)}100%{box-shadow:0 0 0 0 transparent}}
