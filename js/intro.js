@@ -389,9 +389,14 @@
     raf = requestAnimationFrame(frame);
   };
 
+  const atHome = () => (location.hash.replace(/^#\/?/, '') || 'home') === 'home';
   MFA.maybeIntro = function () {
-    const route = (location.hash.replace(/^#\/?/, '') || 'home');
-    if (route !== 'home' || /[?&]nointro/.test(location.search)) return; // plays on every arrival at the home page
+    if (!atHome() || /[?&]nointro/.test(location.search)) return; // plays on every arrival at the home page
     MFA.intro();
   };
+  // arriving at the home page without a page load also counts: the logo / menu link, the Back button,
+  // or opening …/#home in a tab that is already on this site (the browser only changes the hash then)
+  // a page restored from the back/forward cache does not run its scripts again
+  window.addEventListener('pageshow', e => { if (e.persisted) MFA.maybeIntro(); });
+  window.addEventListener('hashchange', () => { if (atHome() && !/[?&]nointro/.test(location.search)) setTimeout(() => { if (atHome()) MFA.intro(); }, 60); });
 })();
