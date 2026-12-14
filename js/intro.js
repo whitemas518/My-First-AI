@@ -89,6 +89,7 @@
   MFA.intro = function (opts = {}) {
     if ($('#intro')) return;
     if (!MFA.DATA || !MFA.DATA.ripe) return;
+    if (document.fonts && document.fonts.load) document.fonts.load('400 16px InterVar').catch(() => {});
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', tr('開場動畫', 'Intro animation'));
     el.innerHTML = `<canvas></canvas>
@@ -136,8 +137,8 @@
 
     // ----- painters -----
     function stat(x, y, label, value, s, color = INK) {
-      const fs = fsz(s); ctx.font = `600 ${fs * 0.78}px system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.fillText(label, x, y - fs * 2.1);
-      ctx.font = `700 ${fs * 1.45}px ui-monospace, Menlo, monospace`; ctx.fillStyle = color; ctx.fillText(value, x, y - fs * 0.6);
+      const fs = fsz(s); ctx.font = `500 ${fs * 0.78}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.fillText(label, x, y - fs * 2.1);
+      ctx.font = `600 ${fs * 1.45}px ui-monospace, Menlo, monospace`; ctx.fillStyle = color; ctx.fillText(value, x, y - fs * 0.6);
     }
     // the banana plot. o: {f: prob(x,y), fillA, ptsA (or fn(d)->alpha), lines:[[a,b,c,color]], island, test (hollow test pts + rings), wrong}
     function plot(box, o) {
@@ -152,7 +153,7 @@
       if (o.island > 0) { // the true "tasty" region: (0.9x)² + (1.1y)² < 0.38
         const [cx, cy] = U(0, 0); ctx.save(); ctx.globalAlpha *= o.island; ctx.setLineDash([7, 6]); ctx.strokeStyle = ACC_D; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.ellipse(cx, cy, Math.sqrt(.38) / .9 / 2 * s, Math.sqrt(.38) / 1.1 / 2 * s, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-        ctx.font = `700 ${fsz(s)}px system-ui, sans-serif`; ctx.fillStyle = ACC_D; ctx.textAlign = 'center'; ctx.fillText(tr('好吃區', 'tasty zone'), cx, cy - Math.sqrt(.38) / 1.1 / 2 * s - 8); ctx.textAlign = 'start'; ctx.restore();
+        ctx.font = `600 ${fsz(s)}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = ACC_D; ctx.textAlign = 'center'; ctx.fillText(tr('好吃區', 'tasty zone'), cx, cy - Math.sqrt(.38) / 1.1 / 2 * s - 8); ctx.textAlign = 'start'; ctx.restore();
       }
       const pr = Math.max(3.2, s * 0.012);
       D.data.forEach((d, i) => {
@@ -176,7 +177,7 @@
         ctx.setLineDash([]); ctx.restore();
       }
       // axes
-      const fs = fsz(s); ctx.font = `600 ${fs * 0.75}px system-ui, sans-serif`; ctx.fillStyle = MUTED;
+      const fs = fsz(s); ctx.font = `600 ${fs * 0.75}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = MUTED;
       ctx.fillText(tr('顏色：綠 → 黃 → 褐', 'colour: green → yellow → brown'), bx, by + s + fs * 1.15);
       ctx.save(); ctx.translate(bx - fs * 0.55, by + s); ctx.rotate(-Math.PI / 2); ctx.fillText(tr('軟硬度：硬 → 軟', 'softness: firm → soft'), 0, 0); ctx.restore();
       ctx.restore();
@@ -189,14 +190,14 @@
       const px = box.x + (ex * 0.86 + 1) / 2 * box.s, py = box.y + (1 - (ey * 0.86 + 1) / 2) * box.s; const fs = fsz(box.s);
       ctx.save(); ctx.fillStyle = ACC_D; ctx.strokeStyle = ACC_D; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(px - ux * 18, py + uy * 18); ctx.lineTo(px + ux * 12, py - uy * 12); ctx.stroke();
       ctx.beginPath(); ctx.arc(px + ux * 12, py - uy * 12, 4, 0, 7); ctx.fill();
-      ctx.font = `700 ${fs * 0.85}px system-ui, sans-serif`; ctx.textAlign = ux > 0.3 ? 'right' : ux < -0.3 ? 'left' : 'center';
+      ctx.font = `600 ${fs * 0.85}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.textAlign = ux > 0.3 ? 'right' : ux < -0.3 ? 'left' : 'center';
       ctx.fillStyle = 'rgba(13,14,18,.85)'; const t = tr('直線被推到畫面外', 'line pushed off the chart'); const tw = ctx.measureText(t).width;
       const tx = px - ux * 26, ty = py + uy * 26 + (uy > 0 ? 14 : 0); const lx = ctx.textAlign === 'right' ? tx - tw : ctx.textAlign === 'left' ? tx : tx - tw / 2;
       ctx.fillRect(lx - 4, ty - fs, tw + 8, fs * 1.35); ctx.fillStyle = ACC_D; ctx.fillText(t, tx, ty); ctx.restore();
     }
     const linLine = m => { const W0 = m.W[0]; return [W0[1][0] - W0[0][0], W0[1][1] - W0[0][1], m.b[0][1] - m.b[0][0]]; };
     const legend = (box, a) => {
-      const fs = fsz(box.s); ctx.save(); ctx.globalAlpha = a; ctx.font = `600 ${fs * 0.8}px system-ui, sans-serif`;
+      const fs = fsz(box.s); ctx.save(); ctx.globalAlpha = a; ctx.font = `600 ${fs * 0.8}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`;
       let x = box.x + box.s - 4; [[NO, tr('不好吃', 'not tasty')], [YES, tr('好吃', 'tasty')]].forEach(([c, t]) => { const w = ctx.measureText(t).width; x -= w; ctx.fillStyle = INK; ctx.fillText(t, x, box.y - 8); x -= 14; ctx.beginPath(); ctx.arc(x + 5, box.y - 12, 5, 0, 7); ctx.fillStyle = c; ctx.fill(); x -= 14; });
       ctx.restore();
     };
@@ -216,15 +217,15 @@
     }
 
     function chip(x, y, text, fs, fill, color = INK, bold) {
-      ctx.font = `${bold ? 700 : 600} ${fs}px system-ui, sans-serif`; const w = ctx.measureText(text).width + fs * 1.1, h = fs * 1.9;
+      ctx.font = `${bold ? 700 : 600} ${fs}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; const w = ctx.measureText(text).width + fs * 1.1, h = fs * 1.9;
       ctx.fillStyle = fill; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y - h / 2, w, h, 8); else ctx.rect(x, y - h / 2, w, h); ctx.fill();
       ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(text, x + fs * 0.55, y); ctx.textBaseline = 'alphabetic'; return w;
     }
     function bars(bx, by, bw, items, show, title, hi = 0) { // items: [label, p]
-      const mob = mobile(); const rh = mob ? 26 : 30; ctx.font = `600 ${mob ? 12 : 13}px system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.fillText(title, bx, by);
+      const mob = mobile(); const rh = mob ? 26 : 30; ctx.font = `600 ${mob ? 12 : 13}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.fillText(title, bx, by);
       items.forEach(([t, p], i) => {
         const y = by + 14 + i * (rh + 6); const lw = bw * 0.32;
-        ctx.globalAlpha = show; ctx.font = `600 ${mob ? 14 : 16}px system-ui, sans-serif`; ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.fillText(t, bx, y + rh / 2);
+        ctx.globalAlpha = show; ctx.font = `600 ${mob ? 14 : 16}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.fillText(t, bx, y + rh / 2);
         ctx.fillStyle = CHIP; ctx.fillRect(bx + lw, y + 4, bw - lw - 48, rh - 8);
         ctx.fillStyle = i === hi ? ACC : GREY; ctx.fillRect(bx + lw, y + 4, (bw - lw - 48) * p * show, rh - 8);
         ctx.fillStyle = MUTED; ctx.font = `600 ${mob ? 12 : 13}px ui-monospace, Menlo, monospace`; ctx.fillText(Math.round(p * 100) + '%', bx + bw - 40, y + rh / 2); ctx.textBaseline = 'alphabetic';
@@ -232,7 +233,7 @@
       ctx.globalAlpha = 1; return by + 14 + items.length * (rh + 6);
     }
     function tokens(toks, cy, fs, newIdx, slot) {
-      ctx.font = `700 ${fs}px system-ui, sans-serif`; const gap = fs * 0.22; const widths = toks.map(t => ctx.measureText(t).width + fs * 0.5);
+      ctx.font = `600 ${fs}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; const gap = fs * 0.22; const widths = toks.map(t => ctx.measureText(t).width + fs * 0.5);
       const total = widths.reduce((a, b) => a + b + gap, 0) + (slot ? fs * 2.2 : 0); let x = Math.max(12, (W - total) / 2); ctx.textBaseline = 'middle';
       toks.forEach((t, i) => { const w = widths[i]; ctx.fillStyle = i === newIdx ? CHIP_HI : CHIP; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, cy - fs * 0.85, w, fs * 1.7, 8); else ctx.rect(x, cy - fs * 0.85, w, fs * 1.7); ctx.fill(); ctx.fillStyle = INK; ctx.fillText(t, x + fs * 0.25, cy); x += w + gap; });
       if (slot) { ctx.strokeStyle = ACC; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.strokeRect(x, cy - fs * 0.85, fs * 2.2, fs * 1.7); ctx.setLineDash([]); ctx.fillStyle = ACC; ctx.fillText('?', x + fs * 0.85, cy); }
@@ -275,11 +276,11 @@
       ctx.strokeStyle = 'rgba(13,148,136,.6)'; ctx.beginPath(); ctx.moveTo(hub.x, hub.y); ctx.lineTo(P[2][0].x, P[2][0].y); ctx.stroke();
       P[0].concat([P[2][0]]).forEach(a => { ctx.beginPath(); ctx.arc(a.x, a.y, Rr * 0.85, 0, 7); ctx.fillStyle = SURF; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); });
       ctx.beginPath(); ctx.arc(hub.x, hub.y, Rr * 1.3, 0, 7); ctx.fillStyle = SURF; ctx.fill(); ctx.strokeStyle = ACC; ctx.lineWidth = 3; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.font = `600 ${fs * 0.9}px system-ui, sans-serif`; ctx.fillStyle = MUTED;
+      ctx.textAlign = 'center'; ctx.font = `600 ${fs * 0.9}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = MUTED;
       ctx.fillText(tr('顏色', 'colour'), P[0][0].x, P[0][0].y - Rr * 1.6); ctx.fillText(tr('軟硬度', 'softness'), P[0][1].x, P[0][1].y + Rr * 2.2);
       ctx.fillText(tr('好吃的機率', 'P(tasty)'), P[2][0].x, P[2][0].y - Rr * 1.6);
-      ctx.fillStyle = INK; ctx.font = `700 ${fs * 1.1}px ui-monospace, Menlo, monospace`; ctx.fillText('σ(w₁·x₁ + w₂·x₂ + b)', hub.x, hub.y - Rr * 2.4);
-      ctx.font = `600 ${fs * 0.85}px system-ui, sans-serif`; ctx.fillStyle = ACC_D; ctx.globalAlpha = p * ease((lt - 2.4) / 0.6);
+      ctx.fillStyle = INK; ctx.font = `600 ${fs * 1.1}px ui-monospace, Menlo, monospace`; ctx.fillText('σ(w₁·x₁ + w₂·x₂ + b)', hub.x, hub.y - Rr * 2.4);
+      ctx.font = `600 ${fs * 0.85}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = ACC_D; ctx.globalAlpha = p * ease((lt - 2.4) / 0.6);
       ctx.fillText(tr('w₁·x₁ + w₂·x₂ + b = 0 的地方：一條直線', 'w₁·x₁ + w₂·x₂ + b = 0 is a straight line'), hub.x, hub.y + Rr * 2.9);
       ctx.textAlign = 'start'; ctx.restore();
       return P[0][1].y + Rr * 3.4;
@@ -292,7 +293,7 @@
       stat(b2.x, b2.y, tr('測試準確率', 'TEST ACCURACY'), Math.round(sn.te * 100) + '%', b2.s, ACC_D);
       stat(b2.x + b2.s * 0.5, b2.y, tr('參數', 'PARAMETERS'), String(sn.m.paramCount()), b2.s);
       if (wide) { const P = netPos([2, 3, 1], W / 2 - b2.s * 0.62, b2.y + b2.s / 2, b2.s * 0.8, b2.s * 0.62); drawNet(P, ease(lt / 1.2), 1, lt, { colors: HL, r: 14 });
-        ctx.save(); ctx.font = `600 ${fsz(b2.s) * 0.8}px system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.textAlign = 'center';
+        ctx.save(); ctx.font = `600 ${fsz(b2.s) * 0.8}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.textAlign = 'center';
         P[1].forEach((n, i) => { ctx.fillStyle = HL[i]; ctx.fillText('h' + (i + 1), n.x, n.y - 20); }); ctx.restore(); }
       return bottom;
     }
@@ -307,7 +308,7 @@
       const P1 = netPos([2, 3, 1]), P2 = netPos([2, 6, 6, 6, 1]); const f = ease((lt - 0.4) / 0.9);
       drawNet(P1, 1, 1 - f, null); drawNet(P2, Math.max(f, 0.01) * 1, f, lt);
       const fs = mobile() ? 13 : 15; const y = P2[1][5].y + 54; const items = [tr('訓練準確率 vs 測試準確率', 'train vs test accuracy'), tr('參數量', 'parameter count'), tr('更多資料', 'more data')];
-      ctx.save(); ctx.font = `600 ${fs}px system-ui, sans-serif`; const ws = items.map(t => ctx.measureText(t).width + fs * 1.1 + 10); const tot = ws.reduce((a, b) => a + b, 0);
+      ctx.save(); ctx.font = `600 ${fs}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; const ws = items.map(t => ctx.measureText(t).width + fs * 1.1 + 10); const tot = ws.reduce((a, b) => a + b, 0);
       let x = (W - tot) / 2; if (tot > W - 24) x = 12;
       items.forEach((t, i) => { ctx.globalAlpha = ease((lt - 1.6 - i * 0.5) / 0.4); x += chip(x, y, t, fs, CHIP_HI, ACC_D) + 10; }); ctx.restore();
       return y + fs * 1.4;
@@ -320,11 +321,11 @@
       const y0 = H * 0.24, dy = mob ? 64 : 76; ctx.save();
       rows.forEach(([name, steps], r) => {
         const a = ease((lt - r * 0.9) / 0.5); if (a <= 0) return; ctx.globalAlpha = a; const y = y0 + r * dy;
-        ctx.font = `700 ${fs * 0.85}px system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.textAlign = 'center'; ctx.fillText(name, W / 2, y - fs * 1.5); ctx.textAlign = 'start';
-        ctx.font = `600 ${fs}px system-ui, sans-serif`; const ws = steps.map(t => ctx.measureText(t).width + fs * 1.1); const tot = ws.reduce((a, b) => a + b, 0) + (steps.length - 1) * fs * 2.2;
+        ctx.font = `600 ${fs * 0.85}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.textAlign = 'center'; ctx.fillText(name, W / 2, y - fs * 1.5); ctx.textAlign = 'start';
+        ctx.font = `600 ${fs}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; const ws = steps.map(t => ctx.measureText(t).width + fs * 1.1); const tot = ws.reduce((a, b) => a + b, 0) + (steps.length - 1) * fs * 2.2;
         let x = Math.max(8, (W - tot) / 2);
         steps.forEach((t, i) => { const la = ease((lt - r * 0.9 - i * 0.35) / 0.4); ctx.globalAlpha = a * la; x += chip(x, y, t, fs, i === steps.length - 1 ? CHIP_HI : CHIP, INK, i === steps.length - 1);
-          if (i < steps.length - 1) { ctx.fillStyle = GREY; ctx.font = `600 ${fs}px system-ui, sans-serif`; ctx.fillText('→', x + fs * 0.6, y + fs * 0.35); x += fs * 2.2; } });
+          if (i < steps.length - 1) { ctx.fillStyle = GREY; ctx.font = `600 ${fs}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillText('→', x + fs * 0.6, y + fs * 0.35); x += fs * 2.2; } });
       });
       ctx.restore(); return y0 + 2 * dy + 24;
     }
@@ -333,7 +334,7 @@
       // part 1: the banana as a 2-class classifier
       if (lt < 2.6) {
         const a = ease(lt / 0.4) * (1 - ease((lt - 2.2) / 0.4)); ctx.save(); ctx.globalAlpha = a;
-        const q = 0.88; const y = H * 0.26; ctx.font = `700 ${mob ? 16 : 20}px system-ui, sans-serif`; ctx.fillStyle = INK; ctx.textAlign = 'center';
+        const q = 0.88; const y = H * 0.26; ctx.font = `600 ${mob ? 16 : 20}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = INK; ctx.textAlign = 'center';
         ctx.fillText(tr('🍌 這根香蕉', '🍌 This banana'), W / 2, y); ctx.textAlign = 'start';
         const b = bars(bx, y + 30, bw, [[tr('好吃', 'tasty'), q], [tr('不好吃', 'not tasty'), 1 - q]], a, tr('分類：2 個類別', 'Classification: 2 classes'));
         ctx.font = `600 ${mob ? 13 : 15}px ui-monospace, Menlo, monospace`; ctx.fillStyle = ACC_D; ctx.textAlign = 'center'; ctx.fillText('L = −log p(' + tr('正確答案', 'right answer') + ')', W / 2, b + 24); ctx.textAlign = 'start';
