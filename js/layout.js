@@ -168,9 +168,17 @@
 
   /* ---------- one guide: explain each step and do it, learner presses 下一步 ---------- */
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function trainAndWait(id) {
+    const s = MFA.store[id]; const before = (s.runs || []).length;
+    const btn = $('.q4-ops .btn.go') || $('main .btns .btn.go'); if (!btn) return;
+    btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); await wait(500); btn.click();
+    for (let t = 0; t < 900; t++) { await wait(100); if ((MFA.store[id].runs || []).length > before) break; if (MFA.current !== MFA.labs[id]) throw new Error('left'); }
+    await wait(500);
+  }
+  const setCtl = async (k, i, v) => { await wait(300); (MFA._demoHelpers || {}).setCtl(k, i, v); };
   MFA.guide = function (id) {
     const s = MFA.store[id]; if (!s || !s.inqObj) return;
-    const D = (MFA._DEMO || {})[id] || {}, H = MFA._demoHelpers || {};
+    const D = (MFA._DEMO || {})[id] || {}, H = { ...(MFA._demoHelpers || {}), setCtl, trainAndWait };
     const q = s.inqObj.q, d = D[q.id];
     const vn = esc(L(q.varName)), mn = esc(L(q.metricName));
     const fmtV = v => esc(Array.isArray(v) ? v.join(' + ') : (q.fmtVar ? q.fmtVar(v) : v));

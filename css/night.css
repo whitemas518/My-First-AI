@@ -190,8 +190,9 @@ table.t th,table.t td{border-bottom:1px solid var(--line)!important}
 
 /* ---------- intro overlay ---------- */
 #intro{background:#0D0E12!important;background-image:radial-gradient(900px 520px at 50% 30%,rgba(45,212,191,.10),transparent 70%)!important}
-.intro-skip{background:rgba(255,255,255,.06)!important;color:var(--muted)!important;border:1px solid var(--line)!important}
-.intro-skip:hover{color:var(--ink)!important}
+.intro-control{background:rgba(255,255,255,.06);border-color:var(--hair)}
+.intro-control:hover:enabled,.intro-control:focus-visible{color:var(--accent);border-color:var(--accent)}
+.intro-page{color:var(--accent)}
 .intro-cap{color:var(--ink)!important}
 .intro-cap small{color:var(--muted)!important}
 .intro-tag{color:var(--accent)!important}

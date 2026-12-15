@@ -1,5 +1,5 @@
 /* ============================================================
-   intro.js — full-screen opening sequence (about 58 s).
+   intro.js — full-screen, paged opening sequence.
    It follows the site's thread: each stage starts where the previous one fails.
    Every number is computed live from the same banana data and the same models
    as the limit experiments in js/thread.js (MFA.DATA.ripe, same seeds / epochs).
@@ -14,7 +14,7 @@
    8  stage 4: next-token prediction = the same classification, vocabulary as classes
    9  preference feedback: rewards from stage 1 return
    10 tagline + Start
-   Auto-plays on every home page load (about 58 s); replayable; Skip / Esc; reduced-motion → static end frame.
+   Scenes advance continuously unless paused. Esc exits. Reduced motion shows each final frame.
    ============================================================ */
 (function () {
   const { tr, $ } = MFA;
@@ -35,9 +35,8 @@
     [5.5, '另外兩條路，也是同樣的升級', 'The other two paths make the same upgrade', '每一站都從上一站的極限開始：人挑欄位不夠，就讓網路自己學特徵；表格記不完，就讓網路舉一反三。', 'Each stage starts at the previous one’s limit: hand-picked columns are not enough, so a network learns features; a table cannot hold it all, so a network generalises.', '01 → 03 三條主線', '01 → 03 three paths'],
     [7.5, '第 4 階段：預測下一個字，也是同一種分類', 'Stage 4: predicting the next word is the same classification', '香蕉只有 2 個類別；語言模型的類別是整個詞彙表。Loss 一樣是 −log p(正確答案)，答案就是文字裡真正的下一個字。', 'The banana had 2 classes; a language model’s classes are the whole vocabulary. Same loss, −log p(right answer), and the answer is the real next word in the text.', '04 現代 AI · 自監督預訓練', '04 Modern AI · self-supervised pre-training'],
     [5.5, '最後，用人類的偏好當獎勵', 'Finally, use human preferences as the reward', '人比較兩個回答、選出比較好的；模型往高獎勵的方向調整。第 1 階段的強化學習，在這裡又回來了。', 'People compare two answers and pick the better one; the model shifts toward high reward. Stage-1 reinforcement learning returns here.', '04 現代 AI · 偏好回饋', '04 Modern AI · preference feedback'],
-    [99, '', '', '', '', '', '']
+    [30, '', '', '', '', '', '']
   ];
-  const START = []; SCENES.reduce((a, s, i) => (START[i] = a, a + s[0]), 0);
 
   const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
   const clamp01 = t => Math.max(0, Math.min(1, t));
@@ -65,11 +64,11 @@
     return { data, trn, te, lin, three, base, many: null, accOf, prob };
   }
   // the 64-neuron model is trained in small chunks while the first scenes play
-  function trainManyLater(D) {
+  function trainManyLater(D, ready) {
     const m = new ML.MLP([2, 64, 1], { act: 'tanh', out: 'sigmoid', seed: 5 });
     const X = D.trn.map(d => [d.x, d.y]), Y = D.trn.map(d => [d.c]); let e = 0; let stop = false;
     const chunk = () => { if (stop) return; for (let k = 0; k < 60 && e < 600; k++, e++) m.trainBatch(X, Y, 0.05);
-      if (e < 600) setTimeout(chunk, 16); else { const f = D.prob(m); D.many = { m, f, te: D.accOf(f, D.te), tr: D.accOf(f, D.trn), params: m.paramCount() }; } };
+      if (e < 600) setTimeout(chunk, 16); else { const f = D.prob(m); D.many = { m, f, te: D.accOf(f, D.te), tr: D.accOf(f, D.trn), params: m.paramCount() }; ready(); } };
     setTimeout(chunk, 300);
     return () => { stop = true; };
   }
@@ -91,48 +90,127 @@
     if (!MFA.DATA || !MFA.DATA.ripe) return;
     if (document.fonts && document.fonts.load) document.fonts.load('400 16px InterVar').catch(() => {});
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', tr('開場動畫', 'Intro animation'));
-    el.innerHTML = `<canvas></canvas>
-      <button class="intro-skip" type="button">${tr('跳過', 'Skip')}</button>
-      <div class="intro-tag"></div>
-      <div class="intro-cap" aria-live="polite"></div>
-      <div class="intro-end"><div class="intro-kicker">My First AI</div><h1>Learning AI by Training AI.</h1><p>${tr('從一條直線到語言模型：每一站都從上一站的極限開始，每個模型都在你的瀏覽器裡真的訓練，不用寫程式。', 'From a straight line to a language model: every stage starts where the last one fails, and every model really trains in your browser — no coding needed.')}</p>
-        <div class="btns"><button class="btn go intro-go" type="button">${tr('開始探索', 'Start exploring')}${MFA.icon('arrow', 16)}</button><button class="btn intro-replay" type="button">${tr('再看一次', 'Replay')}</button></div></div>
-      <div class="intro-dots">${SCENES.map(() => '<i></i>').join('')}</div>`;
-    document.body.appendChild(el); document.body.classList.add('noscroll');
-    requestAnimationFrame(() => el.classList.add('show'));
+    const el = document.createElement('dialog');
+    el.id = 'intro';
+    el.innerHTML = `
+      <div class="intro-head">
+        <button class="intro-control intro-play" type="button"></button>
+        <div class="intro-tag"></div>
+        <button class="intro-control intro-lang" type="button"></button>
+      </div>
+      <div class="intro-stage">
+        <canvas></canvas>
+        <div class="intro-end" hidden>
+          <div class="intro-kicker">My First AI</div><h1></h1><p></p>
+          <div class="btns">
+            <button class="btn go intro-go" type="button"><span></span>${MFA.icon('arrow', 16)}</button>
+            <button class="btn intro-replay" type="button"></button>
+          </div>
+        </div>
+      </div>
+      <div class="intro-cap" aria-live="polite"><div></div><small></small></div>
+      <div class="intro-nav">
+        <button class="intro-control intro-prev" type="button"></button>
+        <span class="intro-page" aria-live="polite"></span>
+        <button class="intro-control intro-next" type="button"></button>
+        <div class="intro-dots">${SCENES.map(() => '<i></i>').join('')}</div>
+      </div>`;
+    document.body.appendChild(el);
+    document.body.classList.add('noscroll');
     const cv = $('canvas', el), ctx = cv.getContext('2d');
-    const cap = $('.intro-cap', el), tagEl = $('.intro-tag', el), endBox = $('.intro-end', el), dots = [...el.querySelectorAll('.intro-dots i')];
-    const D = prepare(); const stopMany = trainManyLater(D);
-    const TK = TOKENS[MFA.lang === 'en' ? 'en' : 'zh'], PF = PREF[MFA.lang === 'en' ? 'en' : 'zh'];
-    let W = 0, H = 0, dpr = 1, raf = 0, t0 = 0, done = false, lastCap = null, lastTag = null;
-    const size = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = el.clientWidth; H = el.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-    size(); window.addEventListener('resize', size);
+    const cap = $('.intro-cap', el), endBox = $('.intro-end', el);
+    const prev = $('.intro-prev', el), next = $('.intro-next', el), lang = $('.intro-lang', el);
+    const last = SCENES.length - 1;
+    const D = prepare();
+    const play = $('.intro-play', el);
+    let W, H, raf, t0, sc = 0;
+    let pausedAt = reduce ? performance.now() : null;
+    let still = reduce; // Show static frames until playback is explicitly requested.
+    const stopMany = trainManyLater(D, () => { if (sc === 5) select(sc); });
 
-    const close = () => {
-      if (done) return; done = true; cancelAnimationFrame(raf); stopMany(); MFA.ls.set(KEY, '1');
-      el.classList.remove('show'); el.classList.add('hide'); document.body.classList.remove('noscroll');
-      window.removeEventListener('resize', size); window.removeEventListener('keydown', onKey);
-      setTimeout(() => el.remove(), 450);
-    };
-    const onKey = e => { if (e.key === 'Escape') close(); };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('hashchange', close, { once: true });
-    $('.intro-skip', el).onclick = close;
+    function close() {
+      cancelAnimationFrame(raf);
+      stopMany();
+      observer.disconnect();
+      window.removeEventListener('hashchange', close);
+      MFA.ls.set(KEY, '1');
+      document.body.classList.remove('noscroll');
+      el.close();
+      el.remove();
+    }
+    el.oncancel = e => { e.preventDefault(); close(); };
+    window.addEventListener('hashchange', close);
     $('.intro-go', el).onclick = () => { close(); if (opts.onStart) opts.onStart(); };
-    $('.intro-replay', el).onclick = () => { endBox.classList.remove('show'); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); };
+    $('.intro-replay', el).onclick = () => { pausedAt = null; still = false; select(0); next.focus(); };
+    play.onclick = () => {
+      const now = performance.now();
+      if (pausedAt === null) {
+        pausedAt = now;
+      } else {
+        t0 += now - pausedAt;
+        pausedAt = null;
+        still = false;
+      }
+      refresh();
+    };
+    prev.onclick = () => select(sc - 1);
+    next.onclick = () => select(sc + 1);
+    lang.onclick = () => { MFA.toggleLanguage(); refresh(); };
 
-    const escH = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    const setHtml = (node, key, html, last) => { if (key === last) return key; node.classList.remove('on'); setTimeout(() => { node.innerHTML = html; node.classList.toggle('on', !!key); }, 200); return key; };
-    const caption = (main, sub) => { lastCap = setHtml(cap, main, main ? `${escH(main)}<small>${escH(sub)}</small>` : '', lastCap); };
-    const tag = txt => { lastTag = setHtml(tagEl, txt, escH(txt), lastTag); };
+    function select(index) {
+      if (index < 0 || index > last) return;
+      sc = index;
+      t0 = pausedAt ?? performance.now();
+      play.disabled = false;
+      prev.disabled = sc === 0;
+      next.disabled = sc === last;
+      endBox.hidden = sc !== last;
+      cap.hidden = sc === last;
+      $('.intro-page', el).textContent = String(sc + 1).padStart(2, '0') + ' / ' + SCENES.length;
+      el.querySelectorAll('.intro-dots i').forEach((d, i) => d.classList.toggle('on', i <= sc));
+      refresh();
+    }
+
+    function refresh() {
+      const [, zh, en, subZh, subEn, tagZh, tagEn] = SCENES[sc];
+      el.setAttribute('aria-label', tr('開場動畫', 'Intro animation'));
+      play.textContent = pausedAt === null ? tr('暫停', 'Pause') : tr('繼續播放', 'Resume');
+      lang.textContent = tr('EN', '繁中');
+      prev.textContent = tr('← 上一頁', '← Previous');
+      next.textContent = tr('下一頁 →', 'Next →');
+      $('.intro-tag', el).textContent = tr(tagZh, tagEn);
+      $('div', cap).textContent = tr(zh, en);
+      $('small', cap).textContent = tr(subZh, subEn);
+      $('h1', endBox).textContent = tr('透過訓練 AI，認識 AI。', 'Learning AI by Training AI.');
+      $('p', endBox).textContent = tr('從一條直線到語言模型：每一站都從上一站的極限開始，每個模型都在你的瀏覽器裡真的訓練，不用寫程式。', 'From a straight line to a language model: every stage starts where the last one fails, and every model really trains in your browser — no coding needed.');
+      $('.intro-go span', el).textContent = tr('開始探索', 'Start exploring');
+      $('.intro-replay', el).textContent = tr('再看一次', 'Replay');
+      resize();
+    }
+
+    function resize() {
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h) return;
+      // Keep labels readable and the aspect ratio intact on short or narrow screens.
+      const scale = Math.min(1, w / (sc === 6 ? 480 : sc >= 7 ? 420 : 320), h / 320);
+      W = w / scale;
+      H = h / scale;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+      cancelAnimationFrame(raf);
+      frame(performance.now());
+    }
 
     // ----- geometry -----
     const mobile = () => W < 640;
-    const stage = () => { const s = Math.min(W * 0.78, H * 0.42, 400); return { x: (W - s) / 2, y: Math.max(118, (H - s) / 2 - 70), s }; };
+    const stage = () => {
+      const s = Math.min(W * 0.78, H - 90, 400);
+      return { x: (W - s) / 2, y: (H - s) / 2 + 12, s };
+    };
     const netPos = (layers, cx = W / 2, cy = H * 0.4, span = Math.min(W * 0.78, 640), hs = Math.min(H * 0.3, 240)) =>
       layers.map((n, li) => Array.from({ length: n }, (_, k) => ({ x: cx - span / 2 + span * li / (layers.length - 1), y: cy + (n === 1 ? 0 : -hs / 2 + hs * k / (n - 1)) })));
-    const placeText = bottom => { cap.style.top = Math.min(H - 150, bottom + 26) + 'px'; tagEl.style.top = Math.max(56, stage().y - 104) + 'px'; };
     const fsz = s => Math.max(12, Math.min(16, s * 0.04));
 
     // ----- painters -----
@@ -222,10 +300,10 @@
       ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(text, x + fs * 0.55, y); ctx.textBaseline = 'alphabetic'; return w;
     }
     function bars(bx, by, bw, items, show, title, hi = 0) { // items: [label, p]
-      const mob = mobile(); const rh = mob ? 26 : 30; ctx.font = `600 ${mob ? 12 : 13}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.fillText(title, bx, by);
+      const mob = mobile(); const rh = mob ? 26 : 30; ctx.font = `600 ${mob ? 12 : 13}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = MUTED; ctx.fillText(title, bx, by, bw);
       items.forEach(([t, p], i) => {
         const y = by + 14 + i * (rh + 6); const lw = bw * 0.32;
-        ctx.globalAlpha = show; ctx.font = `600 ${mob ? 14 : 16}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.fillText(t, bx, y + rh / 2);
+        ctx.globalAlpha = show; ctx.font = `600 ${mob ? 14 : 16}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.fillText(t, bx, y + rh / 2, lw - 6);
         ctx.fillStyle = CHIP; ctx.fillRect(bx + lw, y + 4, bw - lw - 48, rh - 8);
         ctx.fillStyle = i === hi ? ACC : GREY; ctx.fillRect(bx + lw, y + 4, (bw - lw - 48) * p * show, rh - 8);
         ctx.fillStyle = MUTED; ctx.font = `600 ${mob ? 12 : 13}px ui-monospace, Menlo, monospace`; ctx.fillText(Math.round(p * 100) + '%', bx + bw - 40, y + rh / 2); ctx.textBaseline = 'alphabetic';
@@ -244,7 +322,6 @@
     const snapAt = (snaps, p) => snaps[Math.round(clamp01(p) * (snaps.length - 1))];
     const linFinal = () => D.lin[D.lin.length - 1];
     const threeFinal = () => D.three[D.three.length - 1];
-    const many = () => D.many || { f: threeFinal().f, te: threeFinal().te, tr: threeFinal().tr, params: 257, m: threeFinal().m };
 
     function sceneData(box, lt) {
       legend(box, ease((lt - 1.4) / 0.5));
@@ -298,7 +375,7 @@
       return bottom;
     }
     function sceneMany(box, lt) {
-      const M = many(); const show = ease((lt - 0.2) / 0.6);
+      const M = D.many; const show = ease((lt - 0.2) / 0.6);
       const bottom = plot(box, { f: M.f, fillA: show, test: lt > 2.2, wrong: lt > 2.2 });
       stat(box.x, box.y, tr('64 顆 · 訓練', '64 · TRAIN'), Math.round(M.tr * 100) + '%', box.s, INK);
       if (lt > 2.2) { ctx.save(); ctx.globalAlpha = ease((lt - 2.2) / 0.5); stat(box.x + box.s * 0.36, box.y, tr('64 顆 · 測試', '64 · TEST'), Math.round(M.te * 100) + '%', box.s, NO); stat(box.x + box.s * 0.72, box.y, tr('3 顆 · 測試', '3 · TEST'), Math.round(threeFinal().te * 100) + '%', box.s, ACC_D); ctx.restore(); }
@@ -330,6 +407,7 @@
       ctx.restore(); return y0 + 2 * dy + 24;
     }
     function sceneTokens(lt) {
+      const TK = TOKENS[MFA.lang];
       const mob = mobile(); const bw = Math.min(W * 0.8, 420), bx = (W - bw) / 2;
       // part 1: the banana as a 2-class classifier
       if (lt < 2.6) {
@@ -349,6 +427,7 @@
       ctx.restore(); return b + 40;
     }
     function scenePref(lt) {
+      const PF = PREF[MFA.lang];
       const mob = mobile(); const bw = Math.min(W * 0.8, 420), bx = (W - bw) / 2; const fs = mob ? 20 : 28; const cy = H * 0.24;
       const beta = 1.4 * ease((lt - 1.6) / 1.4); const z = PF.c.map(([, p, r]) => p * Math.exp(beta * r)); const Z = z.reduce((a, b) => a + b, 0);
       const items = PF.c.map(([t], i) => [t, z[i] / Z]); const hi = items.reduce((m, it, i) => it[1] > items[m][1] ? i : m, 0);
@@ -360,35 +439,48 @@
     }
 
     function frame(now) {
-      if (done) return;
-      if (!t0) t0 = now; const t = (now - t0) / 1000;
       ctx.clearRect(0, 0, W, H);
-      let sc = SCENES.length - 1; for (let i = 0; i < SCENES.length; i++) if (t < START[i] + SCENES[i][0]) { sc = i; break; }
-      const lt = t - START[sc]; const box = stage(); let bottom = box.y + box.s;
-      dots.forEach((d, i) => d.classList.toggle('on', i <= sc));
-      const en = MFA.lang === 'en'; const S = SCENES[sc];
-      tag(en ? S[6] : S[5]);
-      const fade = ease(lt / 0.45);
-      ctx.save(); ctx.globalAlpha = sc === 0 || sc === 1 || sc === 2 || sc === 3 ? 1 : fade;
-      if (sc === 0) bottom = sceneData(box, lt);
-      else if (sc === 1) bottom = sceneLine(box, lt);
-      else if (sc === 2) bottom = sceneWhy(box, lt);
-      else if (sc === 3) bottom = sceneNeuron(box, lt);
-      else if (sc === 4) bottom = sceneThree(box, lt);
-      else if (sc === 5) bottom = sceneMany(box, lt);
-      else if (sc === 6) bottom = sceneDeep(box, lt);
-      else if (sc === 7) bottom = scenePaths(lt);
-      else if (sc === 8) bottom = sceneTokens(lt);
-      else if (sc === 9) bottom = scenePref(lt);
-      else { drawNet(netPos([2, 6, 6, 6, 1]), 1, lerp(0.25, 0.08, ease(lt / 0.8)), lt); if (lt > 0.3) endBox.classList.add('show'); }
+      if (sc === 5 && !D.many) {
+        ctx.save();
+        ctx.fillStyle = INK;
+        ctx.font = '16px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(tr('正在訓練 64 顆神經元…', 'Training 64 neurons…'), W / 2, H / 2);
+        ctx.restore();
+        return;
+      }
+      const duration = SCENES[sc][0];
+      const elapsed = Math.max(0, (pausedAt ?? now) - t0) / 1000;
+      if (pausedAt === null && sc < last && elapsed >= duration) {
+        select(sc + 1);
+        return;
+      }
+      const lt = still ? duration : Math.min(duration, elapsed);
+      const box = stage();
+      ctx.save();
+      if (sc >= 4) ctx.globalAlpha = ease(lt / 0.45);
+      if (sc === 0) sceneData(box, lt);
+      else if (sc === 1) sceneLine(box, lt);
+      else if (sc === 2) sceneWhy(box, lt);
+      else if (sc === 3) sceneNeuron(box, lt);
+      else if (sc === 4) sceneThree(box, lt);
+      else if (sc === 5) sceneMany(box, lt);
+      else if (sc === 6) sceneDeep(box, lt);
+      else if (sc === 7) scenePaths(lt);
+      else if (sc === 8) sceneTokens(lt);
+      else if (sc === 9) scenePref(lt);
+      else drawNet(netPos([2, 6, 6, 6, 1]), 1, lerp(0.25, 0.08, ease(lt / 0.8)), lt);
       ctx.restore();
-      caption(en ? S[2] : S[1], en ? S[4] : S[3]);
-      placeText(bottom);
-      if (t < START[SCENES.length - 1] + 30) raf = requestAnimationFrame(frame); else raf = 0;
+      if (pausedAt === null) {
+        if (lt < duration) raf = requestAnimationFrame(frame);
+        else play.disabled = true;
+      }
     }
 
-    if (reduce) { ctx.clearRect(0, 0, W, H); endBox.classList.add('show'); dots.forEach(d => d.classList.add('on')); $('.intro-replay', el).textContent = tr('播放動畫', 'Play animation'); return; }
-    raf = requestAnimationFrame(frame);
+    const observer = new ResizeObserver(resize);
+    el.showModal();
+    select(0);
+    observer.observe(cv);
   };
 
   const atHome = () => (location.hash.replace(/^#\/?/, '') || 'home') === 'home';
