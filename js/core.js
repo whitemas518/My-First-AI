@@ -385,8 +385,15 @@
       <div>${tr('參考', 'References')}: OpenAI, Introducing ChatGPT (2022); TensorFlow, A Neural Network Playground; G. Wadekar, RL Interactive Lab.</div>`;
   };
 
+  MFA.toggleLanguage = function () {
+    MFA.lang = MFA.lang === 'en' ? 'zh' : 'en';
+    MFA.ls.set('mfa.lang', MFA.lang);
+    MFA.render();
+    if (MFA.Tutor) MFA.Tutor.repaint();
+  };
+
   MFA.init = function () {
-    MFA.$('#langBtn').onclick = () => { MFA.lang = MFA.lang === 'en' ? 'zh' : 'en'; MFA.ls.set('mfa.lang', MFA.lang); MFA.render(); if (MFA.Tutor) MFA.Tutor.repaint(); };
+    MFA.$('#langBtn').onclick = MFA.toggleLanguage;
     MFA.$('#menuBtn').onclick = () => MFA.$('#drawer').classList.add('open');
     MFA.$('#drawer .shade').onclick = () => MFA.$('#drawer').classList.remove('open');
     window.addEventListener('hashchange', () => { MFA.render(); window.scrollTo(0, 0); });
