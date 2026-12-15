@@ -67,8 +67,36 @@
       if (!el) { el = document.createElement('div'); el.id = 'q4-overlay'; el.className = 'q4-overlay'; cell.appendChild(el); }
       el.innerHTML = `<div class="ov-h"><b>${tr('疊圖比較', 'Overlay')}</b><span>${esc(L(name))}</span></div>
         <canvas class="ov-cv"></canvas>
-        <div class="small">${tr('兩次設定的訓練曲線疊在同一張圖上，只差在「', 'Both runs on one chart; the only difference is “')}${esc(L(this.q.varName))}${tr('」。', '”.')}</div>`;
+        ${this.overlayNotes(pairs, name)}`;
       MFA.lineChart($('.ov-cv', el), pairs.map((x, i) => ({ data: x.r.curve, color: COLORS[i % 4], label: x.label })), { xLabel: tr('訓練進度', 'progress'), yMin: 0 });
+    }
+    // a plain-language reading of the overlay: what each line did, and why they differ
+    overlayNotes(pairs, name) {
+      const nm = L(name), q = this.q;
+      const higher = /獎勵|return|reward|準確|acc/i.test(nm);
+      const f = v => !Number.isFinite(v) ? '–' : Math.abs(v) >= 1e5 ? v.toExponential(1).replace('e+', 'e') : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3);
+      const info = pairs.map(x => {
+        const c = x.r.curve.filter(Number.isFinite); const end = c[c.length - 1], start = c[0];
+        const span = Math.max(...c) - Math.min(...c) || 1;
+        let k = c.length - 1; while (k > 0 && Math.abs(c[k - 1] - end) <= 0.05 * span) k--;
+        return { label: x.label, start, end, settle: k, n: c.length };
+      });
+      const best = info.slice().sort((a, b) => higher ? b.end - a.end : a.end - b.end)[0];
+      const worst = info.slice().sort((a, b) => higher ? a.end - b.end : b.end - a.end)[0];
+      const gap = Math.abs(best.end - worst.end) / (Math.max(Math.abs(best.end), Math.abs(worst.end)) || 1);
+      const byFast = info.slice().sort((a, b) => a.settle - b.settle || a.n - b.n), fast = byFast[0];
+      const sameSpeed = byFast.length > 1 && byFast[0].settle === byFast[1].settle && byFast[0].n === byFast[1].n;
+      const lines = [];
+      lines.push(tr(`<b>怎麼看</b>：橫軸是訓練進度，縱軸是「${esc(nm)}」，${higher ? '越高越好' : '越低越好'}。兩條線只差在「${esc(L(q.varName))}」，其他設定都一樣，所以線的差別就是這個設定造成的。`,
+        `<b>How to read it</b>: the x-axis is training progress, the y-axis is “${esc(nm)}” (${higher ? 'higher is better' : 'lower is better'}). The runs differ only in “${esc(L(q.varName))}”, so any gap between the lines comes from that setting.`));
+      lines.push(info.map(i => tr(`「${esc(i.label)}」從 ${f(i.start)} 開始，最後停在 <b>${f(i.end)}</b>，大約在第 ${i.settle} 步（共 ${i.n - 1} 步）就穩定下來。`,
+        `“${esc(i.label)}” starts at ${f(i.start)}, ends at <b>${f(i.end)}</b>, and settles around step ${i.settle} of ${i.n - 1}.`)).join('<br>'));
+      if (gap < 0.03) lines.push(tr(`<b>差在哪</b>：兩條線最後幾乎一樣高，差別主要在<b>速度</b>：${sameSpeed ? '這次兩者速度也差不多，可以多跑幾次看看。' : `「${esc(fast.label)}」比較快穩定。`}`, `<b>The difference</b>: both end at almost the same level, so the gap is mainly <b>speed</b>: ${sameSpeed ? 'this time the speed is also similar; try a few more runs.' : `“${esc(fast.label)}” settles sooner.`}`));
+      else lines.push(tr(`<b>差在哪</b>：「${esc(best.label)}」最後比「${esc(worst.label)}」${higher ? '高' : '低'}約 ${Math.round(gap * 100)}%${sameSpeed ? '' : fast.label === best.label ? '，而且也比較快穩定' : fast.label !== worst.label ? '' : '，不過「' + esc(fast.label) + '」比較快穩定'}。`,
+        `<b>The difference</b>: “${esc(best.label)}” ends about ${Math.round(gap * 100)}% ${higher ? 'higher' : 'lower'} than “${esc(worst.label)}”${fast.label === best.label ? ', and it also settles sooner' : ''}.`));
+      lines.push(`<b>${tr('為什麼', 'Why')}</b>：${L(q.why)}`);
+      lines.push(`<span class="small">${tr('訓練有隨機性，一兩次的差距可能有運氣成分；多跑幾次、看趨勢是否一致，結論更可靠。', 'Training is random; a one-off gap can be luck. Repeat a few runs and check the trend holds.')}</span>`);
+      return `<div class="ov-notes">${lines.map(l => `<p>${l}</p>`).join('')}</div>`;
     }
     update() {
       super.update();

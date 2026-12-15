@@ -334,3 +334,6 @@ b,strong{font-weight:600}
 .code-sw{padding:5px 10px 5px 12px;border:1px solid rgba(94,234,212,.35);border-radius:999px;color:var(--ink)!important;background:rgba(94,234,212,.06)}
 .code-sw b{font-family:ui-monospace,Menlo,monospace;font-weight:500;color:var(--accent);font-size:12px}
 .code-sw:hover{background:rgba(94,234,212,.12)}
+.q4-overlay .ov-notes{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:14px;line-height:1.7}
+.q4-overlay .ov-notes p{margin:0 0 8px}.q4-overlay .ov-notes p:last-child{margin:0}
+.q4-overlay .ov-notes b{color:var(--ink);font-weight:600}
