@@ -535,7 +535,14 @@ body.stage-on .fab,body.stage-on #tutor{visibility:hidden}
 .ff-speed .btn.on{border-color:var(--accent);color:var(--accent)}
 .ff-auto{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;font-size:.85rem!important}
 .game .ff-auto input{width:auto;display:inline;margin:0}
-.ff-main{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+.game:has(.ff-main){max-width:1240px}
+.ff-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start}
+.ff-right{display:grid;gap:10px;align-content:start}
+.ff-3dbox{background:var(--card3);border:1px solid var(--hair);border-radius:14px;padding:10px 12px}
+.ff-3dbox .ff-h{margin-bottom:6px}
+.ff-3dbox .btns{margin-top:6px}
+.ff-pulse{animation:ffp 1s ease-in-out infinite}
+@keyframes ffp{50%{stroke-width:5}}
 .ff-scene{position:relative;min-height:440px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2a33,#0e1116 70%);border:1px solid var(--hair);display:grid;grid-template-columns:22% 16% 1fr;gap:10px;padding:14px;perspective:900px}
 .ff-floor{position:absolute;left:-10%;right:-10%;bottom:-30%;height:80%;background-image:linear-gradient(rgba(94,234,212,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.08) 1px,transparent 1px);background-size:36px 36px;transform:rotateX(62deg);transform-origin:50% 100%;pointer-events:none}
 .ff-hopper,.ff-gate,.ff-zone{position:relative;z-index:1;border-radius:12px;background:rgba(20,24,30,.78);border:1px solid #2b313b;padding:8px;box-shadow:0 14px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}

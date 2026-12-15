@@ -100,12 +100,13 @@
           <div class="ff-hopper" id="ff-hopper"><div class="ff-lab">${t('混合投入區', 'Mixed intake')}</div><div class="ff-pile" id="ff-pile"></div><div class="ff-note" id="ff-hnote"></div></div>
           <div class="ff-gate" id="ff-gate"><div class="ff-lab">${t('掃描門', 'Scanner')}</div><div class="ff-lamps" id="ff-lamps"></div><div class="ff-slot" id="ff-slot"></div></div>
           <div class="ff-zones" id="ff-zones"></div><div id="ff-sprites"></div></div>
-        <aside class="ff-side" id="ff-side"></aside></div>
+        <div class="ff-right"><div class="ff-3dbox"><div class="ff-h"><b>${t('三維特徵座標', '3D feature space')}</b><span class="ff-tag" id="ff-3dtag"></span></div>
+          <svg id="ff-space" viewBox="0 0 360 300" aria-label="${t('三維特徵座標，可拖曳旋轉', '3D feature space, drag to rotate')}"></svg>
+          <div class="btns"><button class="btn sm" id="ff-out">−</button><button class="btn sm" id="ff-in">＋</button><button class="btn sm" id="ff-view">${t('重置視角', 'Reset view')}</button><label class="ff-auto"><input type="checkbox" id="ff-truth"> ${t('老師答案', 'Teacher answers')}</label></div></div>
+        <aside class="ff-side" id="ff-side"></aside></div></div>
       <div id="ff-result"></div>
       <details class="ff-why" id="ff-why"><summary>${t('看看 AI 怎麼判斷', 'See how AI decides')}</summary>
-        <div class="ff-3d"><div><svg id="ff-space" viewBox="0 0 360 300"></svg>
-          <div class="btns">${MFA.icon ? '' : ''}<button class="btn sm" id="ff-out">−</button><button class="btn sm" id="ff-in">＋</button><button class="btn sm" id="ff-view">${t('重置視角', 'Reset view')}</button><label class="ff-auto"><input type="checkbox" id="ff-truth"> ${t('顯示老師答案', 'Show teacher answers')}</label></div></div>
-          <div class="small" id="ff-legend"></div></div></details>
+        <div class="small" id="ff-legend"></div></details>
       <div id="ff-hist"></div>
       <h3>🍌 ${t('進階 · 模擬香蕉出貨成熟度檢驗', 'Advanced · Simulated banana shipping inspection')}</h3>
       <p>${t('太生或過熟都要暫緩。直線能圈出中間的合格區嗎？', 'Hold both green and overripe fruit. Can a line enclose the ready region?')}</p>
@@ -133,7 +134,7 @@
       $('#ff-goal').textContent = t(`把 ${tot} 顆混合水果分進正確的籃子，至少判對 ${need(tot)} 顆（80%）。`, `Sort ${tot} mixed fruit; get at least ${need(tot)} right (80%).`);
       bindSetup(); buttons();
     }
-    const changed = (patch, note = '') => { Object.assign(ff, patch); ff.note = note; last = null; phase = 'setup'; save(); setup(); scene(); side(); result(); plot(); };
+    const changed = (patch, note = '') => { Object.assign(ff, patch); ff.note = note; last = null; sel = null; phase = 'setup'; save(); setup(); scene(); side(); result(); plot(); };
     function bindSetup() {
       $$('[data-ax]', b).forEach(el => el.onclick = () => {
         const k = el.dataset.ax, a = ff.axes.slice(); const i = a.indexOf(k);
@@ -246,15 +247,15 @@
             const sp = document.createElement('button'); sp.className = 'ff-sp fly'; sp.textContent = FR[x.f].e; sp.style.left = sb.x + 'px'; sp.style.top = sb.y + 'px'; sprites().appendChild(sp);
             const g = box($('#ff-slot')); await wait(20); go(sp, g.x + g.w / 2 - 9, g.y + 4, 260); await wait(280);
             const p = model.predict(x.x), z = ML.argmax(p); last.pred[i] = z; last.probs[i] = p.map(v => +v.toFixed(3)); sel = i; side(true);
-            for (let k = 0; k < 3; k++) { $(`[data-lamp="${k}"]`, b).classList.add('lit'); side(true, k + 1); await wait(110); }
-            side(); await wait(120);
+            plot(0); for (let k = 0; k < 3; k++) { $(`[data-lamp="${k}"]`, b).classList.add('lit'); side(true, k + 1); plot(k + 1); await wait(150); }
+            side(); plot(); await wait(160);
             sp.remove(); const fin = place(x, i, z, 'tray'); const fb = { l: fin.style.left, t: fin.style.top }; fin.style.left = (g.x + g.w / 2 - 9) + 'px'; fin.style.top = (g.y + 4) + 'px';
             await wait(20); go(fin, parseFloat(fb.l), parseFloat(fb.t), 300); counts();
             $$('[data-lamp]', b).forEach(e => e.classList.remove('lit')); await wait(320);
           }
         }
         $('#ff-pile').innerHTML = ''; $('#ff-hnote').textContent = t('全部投入完畢', 'All fruit in');
-        phase = 'staged'; buttons(); save();
+        phase = 'staged'; buttons(); save(); plot();
         $('#ff-phase').innerHTML = `<b>${t('暫存分隊完成', 'Staged')}</b> · ${t('按「裝籃驗收」揭曉對錯', 'Press “Pack & check” to reveal')}`;
         if (ff.auto) await pack(my);
       } catch (e) { if (e !== 'stop') console.error(e); }
@@ -353,23 +354,35 @@
     // ---------- 3D feature space (same fruit, real feature values) ----------
     let yaw = .68, pitch = .42, zoom = 1, drag = null, pts = [];
     function project([x, y, z]) { const u = x * Math.cos(yaw) - z * Math.sin(yaw), v = x * Math.sin(yaw) + z * Math.cos(yaw); const depth = v * Math.cos(pitch) + y * Math.sin(pitch), sc = zoom * 70 / (1 - .07 * depth); return [180 + sc * u, 145 - sc * (y * Math.cos(pitch) - v * Math.sin(pitch)), depth]; }
-    function plot() {
-      const svg = $('#ff-space'); if (!svg || !$('#ff-why').open) return;
+    function plot(lit = 3) {
+      const svg = $('#ff-space'); if (!svg) return;
       const c = cfg(), d = getData(), truth = $('#ff-truth').checked; let h = '';
       const line = (p, q, col) => { const [x, y] = project(p), [a, bb] = project(q); h += `<line x1="${x}" y1="${y}" x2="${a}" y2="${bb}" stroke="${col}"/>`; };
       for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const a = [-1, -1, -1]; a[(i + 1) % 3] = j & 1 ? 1 : -1; a[(i + 2) % 3] = j & 2 ? 1 : -1; const e = a.slice(); e[i] = 1; line(a, e, j ? '#334155' : '#7dd3fc'); }
       c.axes.forEach((k, i) => { const a = [-1, -1, -1]; a[i] = 1.12; const [x, y] = project(a); h += `<text x="${x}" y="${y}" class="axis">${'XYZ'[i]} ${esc(L(FEATS[k].name))}</text>`; });
       const P = x => x.x.map(v => ML.clamp(v / 2.2, -1, 1));
+      const sorting = phase === 'sort' || phase === 'train';
       pts = d.test.map((x, i) => [...project(P(x)), i]).sort((a, bb) => a[2] - bb[2]);
       for (const [x, y, z, i] of pts) {
+        if (i === sel) continue;
         const pr = last && last.pred[i] != null ? last.pred[i] : null, col = pr == null ? '#94a3b8' : FR[c.fruits[pr]].c;
-        h += truth ? `<text x="${x}" y="${y + 5}" font-size="${12 + z}" text-anchor="middle">${FR[d.test[i].f].e}</text>` : `<circle cx="${x}" cy="${y}" r="${4.5 + z * .6}" fill="${col}" fill-opacity=".85" stroke="${i === sel ? '#fff' : '#0b0c0f'}" stroke-width="${i === sel ? 2 : .6}"/>`;
+        const op = pr == null && sorting ? .18 : .85; // not scanned yet: faint
+        h += truth && (!sorting || pr != null) ? `<text x="${x}" y="${y + 5}" font-size="${12 + z}" text-anchor="middle" opacity="${op}">${FR[d.test[i].f].e}</text>` : `<circle cx="${x}" cy="${y}" r="${4.5 + z * .6}" fill="${col}" fill-opacity="${op}" stroke="#0b0c0f" stroke-width=".6"/>`;
+      }
+      // the fruit being scanned / inspected: dashed lines show each clue lighting up, then its predicted colour
+      if (sel != null && d.test[sel]) {
+        const q = P(d.test[sel]), [x, y] = project(q);
+        for (let j = 0; j < Math.min(3, lit); j++) { const to = q.slice(); to[j] = -1; const [a, bb] = project(to); h += `<line x1="${x}" y1="${y}" x2="${a}" y2="${bb}" stroke="#5eead4" stroke-dasharray="4 3"/><circle cx="${a}" cy="${bb}" r="2.5" fill="#5eead4"/>`; }
+        const pr = last && last.pred[sel] != null && lit >= 3 ? last.pred[sel] : null;
+        h += `<circle cx="${x}" cy="${y}" r="15" fill="#083344" stroke="${pr == null ? '#5eead4' : FR[c.fruits[pr]].c}" stroke-width="2.5" class="${sorting ? 'ff-pulse' : ''}"/><text x="${x}" y="${y + 7}" font-size="19" text-anchor="middle">${FR[d.test[sel].f].e}</text>`;
       }
       svg.innerHTML = h;
+      const done = last ? last.pred.filter(v => v != null).length : 0;
+      $('#ff-3dtag').textContent = sorting ? t(`已掃描 ${done}／${d.test.length}`, `${done}/${d.test.length} scanned`) : last ? t('點的顏色＝AI 預測', 'dot colour = AI prediction') : t('灰點＝待分類水果', 'grey = fruit to sort');
       $('#ff-legend').innerHTML = `<b>${t('怎麼看', 'How to read')}</b><br>${t('每個點是一顆待分類水果，位置是它真實的三個數值（依教學範例標準化），訓練不會移動它們。', 'Each dot is one fruit to sort, placed by its real three values (standardised with the teaching examples). Training never moves them.')}<br>
         ${truth ? t('現在顯示：老師答案（水果圖示）。', 'Showing: teacher answers (fruit icons).') : t('現在顯示：AI 預測（點的顏色）', 'Showing: AI prediction (dot colour)') + (last ? '：' + c.fruits.map(f => `<span style="color:${FR[f].c}">●</span>${FR[f].e}`).join(' ') : t('：還沒分類，所以都是灰色。', ': not sorted yet, so all grey.'))}<br>${t('同一種水果的點越聚在一起、和別種分得越開，這三個條件就越好用。', 'The more each kind clusters apart from the others, the more useful these three clues are.')}`;
     }
-    $('#ff-why').ontoggle = plot; $('#ff-truth').onchange = plot;
+    $('#ff-why').ontoggle = () => plot(); $('#ff-truth').onchange = () => plot();
     const svg = $('#ff-space');
     svg.onpointerdown = e => { drag = [e.clientX, e.clientY, yaw, pitch]; svg.setPointerCapture(e.pointerId); };
     svg.onpointermove = e => { if (drag) { yaw = drag[2] + (e.clientX - drag[0]) * .01; pitch = drag[3] + (e.clientY - drag[1]) * .01; plot(); } };
@@ -387,7 +400,7 @@
 
     if (last) phase = last.packed ? 'done' : 'setup';
     if (last && !last.packed) last = null;
-    setup(); requestAnimationFrame(() => { scene(); side(); result(); });
+    setup(); requestAnimationFrame(() => { scene(); side(); result(); plot(); });
     const onResize = () => { if (phase === 'done' || phase === 'setup') scene(); };
     addEventListener('resize', onResize);
     return () => { token++; removeEventListener('resize', onResize); };
