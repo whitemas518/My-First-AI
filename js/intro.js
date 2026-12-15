@@ -3,9 +3,9 @@
    It follows the site's thread: each stage starts where the previous one fails.
    Every number is computed live from the same banana data and the same models
    as the limit experiments in js/thread.js (MFA.DATA.ripe, same seeds / epochs).
-   0  the banana data: tasty ones sit in the middle
+   0  the banana data: ship-ready ones sit in the middle
    1  stage 1: a straight line trained by gradient descent — stuck near the majority guess
-   2  why: any straight line cuts only once; the tasty region is an island
+   2  why: any straight line cuts only once; the ship-ready region is an island
    3  stage 2: that line is exactly one neuron
    4  3 hidden neurons: three lines combine, the boundary bends
    5  64 neurons: train ↑ test ↓ — memorising
@@ -25,11 +25,11 @@
 
   // [seconds, caption zh, caption en, sub zh, sub en, tag zh, tag en]
   const SCENES = [
-    [4.0, '問題：這根香蕉好不好吃？', 'The question: is this banana tasty?', '橫軸是顏色（綠→黃→褐），縱軸是軟硬度。好吃的在中間：不能太生，也不能太熟。', 'Across: colour (green → yellow → brown). Up: softness. Tasty ones sit in the middle — not too green, not too ripe.', '同一份資料，走完四個階段', 'One dataset, four stages'],
+    [4.0, '問題：模擬檢驗：這根香蕉適合出貨嗎？', 'The question: is this banana ready to ship? (simulation)', '橫軸是顏色（綠→黃→褐），縱軸是軟硬度。符合模擬出貨標準的在中間：不能太生，也不能太熟。', 'Across: colour (green → yellow → brown). Up: softness. Ship-ready bananas sit in the middle — not too green, not too ripe.', '同一份資料，走完四個階段', 'One dataset, four stages'],
     [6.0, '第 1 階段：用一條直線來分', 'Stage 1: separate them with a straight line', '模型每猜錯一次就算出誤差（Loss），再用梯度下降把線往「錯更少」的方向挪一點。', 'Each wrong guess adds to the error (Loss); gradient descent nudges the line toward fewer mistakes.', '01 學習方式 · 監督式學習', '01 Learning · supervised'],
-    [5.0, '卡住了：再怎麼訓練，直線只能切一刀', 'Stuck: however long it trains, a line cuts only once', '好吃區是一座被包圍的「島」，直線不管放哪都會切錯一大片，所以訓練把它推出了畫面：等於全部猜「不好吃」。問題不在訓練，而在模型本身。', 'The tasty region is an island: wherever a line goes it cuts off a big wrong slice, so training pushed it out of the picture — the same as always guessing “not tasty”. The problem is the model, not the training.', '01 學習方式 · 這一站的極限', '01 Learning · the limit'],
+    [5.0, '卡住了：再怎麼訓練，直線只能切一刀', 'Stuck: however long it trains, a line cuts only once', '合格區是一座被包圍的「島」，直線不管放哪都會切錯一大片，所以訓練把它推出了畫面：等於全部猜「暫緩出貨」。問題不在訓練，而在模型本身。', 'The ship-ready region is an island: wherever a line goes it cuts off a big wrong slice, so training pushed it out of the picture — the same as always guessing “not ready”. The problem is the model, not the training.', '01 學習方式 · 這一站的極限', '01 Learning · the limit'],
     [5.0, '第 2 階段：這條直線，其實就是一顆神經元', 'Stage 2: that line is exactly one neuron', '加權相加 w₁·顏色 + w₂·軟硬度 + b，再用 σ 轉成機率。一顆神經元的邊界，永遠是一條直線。', 'Weighted sum w₁·colour + w₂·softness + b, squashed by σ into a probability. One neuron’s boundary is always a straight line.', '02 神經網路', '02 Neural networks'],
-    [7.5, '加 3 顆神經元：三條線組合起來，邊界就彎了', 'Add 3 neurons: three lines combine and the boundary bends', '每顆隱藏神經元各畫一條直線（虛線），輸出神經元把它們加權組合，圍出中間的「好吃區」。', 'Each hidden neuron draws one line (dashed); the output neuron weighs them together and encloses the tasty middle.', '02 神經網路 · 隱藏層', '02 Neural networks · hidden layer'],
+    [7.5, '加 3 顆神經元：三條線組合起來，邊界就彎了', 'Add 3 neurons: three lines combine and the boundary bends', '每顆隱藏神經元各畫一條直線（虛線），輸出神經元把它們加權組合，圍出中間的「合格區」。', 'Each hidden neuron draws one line (dashed); the output neuron weighs them together and encloses the ship-ready middle.', '02 神經網路 · 隱藏層', '02 Neural networks · hidden layer'],
     [6.5, '那神經元越多越好嗎？', 'So are more neurons always better?', '64 顆神經元、257 個參數，比 120 筆訓練資料還多：它把雜訊也背下來，訓練幾乎全對，沒看過的資料反而變差。', '64 neurons, 257 parameters — more than the 120 training points. It memorises the noise: near-perfect on training data, worse on data it has not seen.', '02 神經網路 · 新的問題', '02 Neural networks · a new problem'],
     [5.5, '第 3 階段：深度學習——更深，但要經得起檢驗', 'Stage 3: deep learning — deeper, but it must pass the test', '更多層能學更複雜的規律；判斷它是真的學會還是在背答案，靠的是沒看過的測試資料。', 'More layers can learn richer patterns; whether it learned or memorised is decided on test data it has never seen.', '03 深度學習', '03 Deep learning'],
     [5.5, '另外兩條路，也是同樣的升級', 'The other two paths make the same upgrade', '每一站都從上一站的極限開始：人挑欄位不夠，就讓網路自己學特徵；表格記不完，就讓網路舉一反三。', 'Each stage starts at the previous one’s limit: hand-picked columns are not enough, so a network learns features; a table cannot hold it all, so a network generalises.', '01 → 03 三條主線', '01 → 03 three paths'],
@@ -113,6 +113,7 @@
         <button class="intro-control intro-prev" type="button"></button>
         <span class="intro-page" aria-live="polite"></span>
         <button class="intro-control intro-next" type="button"></button>
+        <button class="btn sm intro-home" type="button"></button>
         <div class="intro-dots">${SCENES.map(() => '<i></i>').join('')}</div>
       </div>`;
     document.body.appendChild(el);
@@ -138,6 +139,7 @@
       el.close();
       el.remove();
     }
+    $('.intro-home', el).onclick = close;
     el.oncancel = e => { e.preventDefault(); close(); };
     window.addEventListener('hashchange', close);
     $('.intro-go', el).onclick = () => { close(); if (opts.onStart) opts.onStart(); };
@@ -175,6 +177,7 @@
       const [, zh, en, subZh, subEn, tagZh, tagEn] = SCENES[sc];
       el.setAttribute('aria-label', tr('開場動畫', 'Intro animation'));
       play.textContent = pausedAt === null ? tr('暫停', 'Pause') : tr('繼續播放', 'Resume');
+      $('.intro-home', el).textContent = tr('回首頁', 'Home');
       lang.textContent = tr('EN', '繁中');
       prev.textContent = tr('← 上一頁', '← Previous');
       next.textContent = tr('下一頁 →', 'Next →');
@@ -228,10 +231,10 @@
         for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const q = o.f((i + .5) / n * 2 - 1, (j + .5) / n * 2 - 1); ctx.globalAlpha = a0 * o.fillA * (0.06 + 0.3 * Math.abs(q - 0.5) * 2) * (q > 0.5 ? 1 : 0.45); ctx.fillStyle = q > 0.5 ? YES : NO; const x0 = Math.round(bx + i * cs), x1 = Math.round(bx + (i + 1) * cs), y0 = Math.round(by + (n - 1 - j) * cs), y1 = Math.round(by + (n - j) * cs); ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
         ctx.globalAlpha = a0;
       }
-      if (o.island > 0) { // the true "tasty" region: (0.9x)² + (1.1y)² < 0.38
+      if (o.island > 0) { // the true "ship-ready" region: (0.9x)² + (1.1y)² < 0.38
         const [cx, cy] = U(0, 0); ctx.save(); ctx.globalAlpha *= o.island; ctx.setLineDash([7, 6]); ctx.strokeStyle = ACC_D; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.ellipse(cx, cy, Math.sqrt(.38) / .9 / 2 * s, Math.sqrt(.38) / 1.1 / 2 * s, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-        ctx.font = `600 ${fsz(s)}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = ACC_D; ctx.textAlign = 'center'; ctx.fillText(tr('好吃區', 'tasty zone'), cx, cy - Math.sqrt(.38) / 1.1 / 2 * s - 8); ctx.textAlign = 'start'; ctx.restore();
+        ctx.font = `600 ${fsz(s)}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = ACC_D; ctx.textAlign = 'center'; ctx.fillText(tr('合格區', 'ship-ready zone'), cx, cy - Math.sqrt(.38) / 1.1 / 2 * s - 8); ctx.textAlign = 'start'; ctx.restore();
       }
       const pr = Math.max(3.2, s * 0.012);
       D.data.forEach((d, i) => {
@@ -276,7 +279,7 @@
     const linLine = m => { const W0 = m.W[0]; return [W0[1][0] - W0[0][0], W0[1][1] - W0[0][1], m.b[0][1] - m.b[0][0]]; };
     const legend = (box, a) => {
       const fs = fsz(box.s); ctx.save(); ctx.globalAlpha = a; ctx.font = `600 ${fs * 0.8}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`;
-      let x = box.x + box.s - 4; [[NO, tr('不好吃', 'not tasty')], [YES, tr('好吃', 'tasty')]].forEach(([c, t]) => { const w = ctx.measureText(t).width; x -= w; ctx.fillStyle = INK; ctx.fillText(t, x, box.y - 8); x -= 14; ctx.beginPath(); ctx.arc(x + 5, box.y - 12, 5, 0, 7); ctx.fillStyle = c; ctx.fill(); x -= 14; });
+      let x = box.x + box.s - 4; [[NO, tr('暫緩出貨', 'not ready')], [YES, tr('合格', 'ship-ready')]].forEach(([c, t]) => { const w = ctx.measureText(t).width; x -= w; ctx.fillStyle = INK; ctx.fillText(t, x, box.y - 8); x -= 14; ctx.beginPath(); ctx.arc(x + 5, box.y - 12, 5, 0, 7); ctx.fillStyle = c; ctx.fill(); x -= 14; });
       ctx.restore();
     };
 
@@ -340,7 +343,7 @@
       const bottom = plot(box, { f: fin.f, fillA: 1, island: ease(lt / 0.6), lines: [[...linLine(fin.m), ACC], [...ghost, GREY, true, ease((lt - 1.2) / 0.5) * 0.9]] });
       offMark(box, linLine(fin.m));
       stat(box.x, box.y, tr('直線的測試準確率', 'LINE · TEST ACC.'), Math.round(fin.te * 100) + '%', box.s, NO);
-      stat(box.x + box.s * 0.5, box.y, tr('全部猜「不好吃」', 'ALWAYS “NOT TASTY”'), Math.round(D.base * 100) + '%', box.s, MUTED);
+      stat(box.x + box.s * 0.5, box.y, tr('全部猜「暫緩出貨」', 'ALWAYS “HOLD”'), Math.round(D.base * 100) + '%', box.s, MUTED);
       return bottom;
     }
     function sceneNeuron(box, lt) {
@@ -355,7 +358,7 @@
       ctx.beginPath(); ctx.arc(hub.x, hub.y, Rr * 1.3, 0, 7); ctx.fillStyle = SURF; ctx.fill(); ctx.strokeStyle = ACC; ctx.lineWidth = 3; ctx.stroke();
       ctx.textAlign = 'center'; ctx.font = `600 ${fs * 0.9}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = MUTED;
       ctx.fillText(tr('顏色', 'colour'), P[0][0].x, P[0][0].y - Rr * 1.6); ctx.fillText(tr('軟硬度', 'softness'), P[0][1].x, P[0][1].y + Rr * 2.2);
-      ctx.fillText(tr('好吃的機率', 'P(tasty)'), P[2][0].x, P[2][0].y - Rr * 1.6);
+      ctx.fillText(tr('出貨合格機率', 'P(ship-ready)'), P[2][0].x, P[2][0].y - Rr * 1.6);
       ctx.fillStyle = INK; ctx.font = `600 ${fs * 1.1}px ui-monospace, Menlo, monospace`; ctx.fillText('σ(w₁·x₁ + w₂·x₂ + b)', hub.x, hub.y - Rr * 2.4);
       ctx.font = `600 ${fs * 0.85}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = ACC_D; ctx.globalAlpha = p * ease((lt - 2.4) / 0.6);
       ctx.fillText(tr('w₁·x₁ + w₂·x₂ + b = 0 的地方：一條直線', 'w₁·x₁ + w₂·x₂ + b = 0 is a straight line'), hub.x, hub.y + Rr * 2.9);
@@ -414,7 +417,7 @@
         const a = ease(lt / 0.4) * (1 - ease((lt - 2.2) / 0.4)); ctx.save(); ctx.globalAlpha = a;
         const q = 0.88; const y = H * 0.26; ctx.font = `600 ${mob ? 16 : 20}px InterVar, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`; ctx.fillStyle = INK; ctx.textAlign = 'center';
         ctx.fillText(tr('🍌 這根香蕉', '🍌 This banana'), W / 2, y); ctx.textAlign = 'start';
-        const b = bars(bx, y + 30, bw, [[tr('好吃', 'tasty'), q], [tr('不好吃', 'not tasty'), 1 - q]], a, tr('分類：2 個類別', 'Classification: 2 classes'));
+        const b = bars(bx, y + 30, bw, [[tr('合格', 'ship-ready'), q], [tr('暫緩出貨', 'not ready'), 1 - q]], a, tr('分類：2 個類別', 'Classification: 2 classes'));
         ctx.font = `600 ${mob ? 13 : 15}px ui-monospace, Menlo, monospace`; ctx.fillStyle = ACC_D; ctx.textAlign = 'center'; ctx.fillText('L = −log p(' + tr('正確答案', 'right answer') + ')', W / 2, b + 24); ctx.textAlign = 'start';
         ctx.restore(); return b + 40;
       }
@@ -488,14 +491,4 @@
     observer.observe(cv);
   };
 
-  const atHome = () => (location.hash.replace(/^#\/?/, '') || 'home') === 'home';
-  MFA.maybeIntro = function () {
-    if (!atHome() || /[?&]nointro/.test(location.search)) return; // plays on every arrival at the home page
-    MFA.intro();
-  };
-  // arriving at the home page without a page load also counts: the logo / menu link, the Back button,
-  // or opening …/#home in a tab that is already on this site (the browser only changes the hash then)
-  // a page restored from the back/forward cache does not run its scripts again
-  window.addEventListener('pageshow', e => { if (e.persisted) MFA.maybeIntro(); });
-  window.addEventListener('hashchange', () => { if (atHome() && !/[?&]nointro/.test(location.search)) setTimeout(() => { if (atHome()) MFA.intro(); }, 60); });
 })();

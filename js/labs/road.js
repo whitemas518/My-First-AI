@@ -24,18 +24,26 @@
   function resetQ(s) { s.Q = Array.from({ length: W * H }, () => [0, 0, 0, 0]); s.epRet = []; s.epLen = []; s.epGoal = []; s.path = null; s.agent = null; s.trained = 0; }
   const env = s => new ML.Grid(W, H, s.cells, s.start, { goal: s.p.goal, trap: s.p.trap, step: s.p.step });
   function argmaxRand(q, r) { const m = Math.max(...q); const idx = q.map((v, i) => v === m ? i : -1).filter(i => i >= 0); return idx[Math.floor(r() * idx.length)]; }
-  function episode(s, e, r) {
+  function episode(s, e, r, trace) {
     let st = e.reset(), ret = 0, len = 0, kind = 'timeout';
     for (let t = 0; t < 100; t++) {
       const a = r() < s.p.eps ? Math.floor(r() * 4) : argmaxRand(s.Q[st], r);
       const o = e.step(st, a);
       const target = o.r + (o.done ? 0 : s.p.gamma * Math.max(...s.Q[o.s]));
       s.Q[st][a] += s.p.alpha * (target - s.Q[st][a]);
-      ret += o.r; len++; st = o.s; if (o.done) { kind = o.kind; break; }
+      ret += o.r; len++; st = o.s; if (trace) trace.push(st); if (o.done) { kind = o.kind; break; }
     }
     s.epRet.push(ret); s.epLen.push(len); s.epGoal.push(kind === 'goal' ? 1 : 0);
   }
 
+  MFA.driveTrial = (cells, p, n, seed) => {
+    const s = { cells, p: { alpha: 0.5, gamma: 0.9, eps: 0.25, ...p }, start: [0, 0] };
+    resetQ(s);
+    const world = env(s), rand = ML.rng(seed);
+    const trace = [world.reset()];
+    for (let i = 0; i < n; i++) episode(s, world, rand, i === 0 ? trace : null);
+    return { trace, hits: s.epGoal, route: ML.greedyRollout(world, x => s.Q[x], 40) };
+  };
   function drawGrid() {
     const s = S(); const el = $('#rd-grid'); if (!el) return;
     const maxAbs = Math.max(1e-6, ...s.Q.map(q => Math.abs(Math.max(...q))));

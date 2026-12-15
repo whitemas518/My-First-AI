@@ -132,6 +132,7 @@
 
   // open the stage when a lab's main ▶ button is pressed (desktop only)
   document.addEventListener('click', e => {
+    if ($('#tour.open')) return; // Keep tutorial playback controls accessible.
     const b = e.target.closest('.q4-ops .btn.go, #nt-gen'); if (!b || b.disabled || st.open || !desktop()) return;
     const lab = MFA.current; if (!lab || !MFA.store[lab.id]) return;
     if (b.id === 'cl-run' && /暫停|Pause/.test(b.textContent)) return;

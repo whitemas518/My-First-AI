@@ -9,7 +9,55 @@
     set(k, v) { try { G[kind].setItem(k, v); } catch (e) { } },
     del(k) { try { G[kind].removeItem(k); } catch (e) { } }
   });
-  MFA.ls = store('localStorage'); MFA.ss = store('sessionStorage');
+  // Bind storage to this page's participant, including the outgoing pagehide save.
+  const device = store('localStorage');
+  const profiles = () => JSON.parse(device.get('mfa.profiles') || '["P01"]');
+  // Split legacy questionnaires by their original code without deleting the source.
+  if (!device.get('mfa.profiles')) {
+    const groups = new Map();
+    for (const rec of JSON.parse(device.get('mfa.tests') || '[]')) {
+      if (!groups.has(rec.code)) groups.set(rec.code, []);
+      groups.get(rec.code).push(rec);
+    }
+    const ids = ['P01'];
+    let ok = true;
+    for (const rows of groups.values()) {
+      const id = 'P' + String(ids.length + 1).padStart(2, '0');
+      const data = JSON.stringify(rows), key = id + '.mfa.results';
+      device.set(key, data);
+      if (device.get(key) !== data) ok = false;
+      ids.push(id);
+    }
+    if (ok) device.set('mfa.profiles', JSON.stringify(ids));
+  }
+  MFA.profile = profiles().includes(device.get('mfa.active')) ? device.get('mfa.active') : 'P01';
+  const scoped = storage => {
+    const key = k => MFA.profile === 'P01' || k === 'mfa.lang' ? k : MFA.profile + '.' + k;
+    return { get: k => storage.get(key(k)), set: (k, v) => storage.set(key(k), v), del: k => storage.del(key(k)) };
+  };
+  MFA.ls = scoped(device);
+  MFA.ss = scoped(store('sessionStorage'));
+  function profileMenu() {
+    const menu = document.querySelector('#profile');
+    menu.setAttribute('aria-label', MFA.tr('本機匿名體驗者', 'Local anonymous participant'));
+    menu.replaceChildren(...profiles().map(id => new Option(id, id)), new Option(MFA.tr('＋ 新增體驗者','＋ New participant'), '+'));
+    menu.value = MFA.profile;
+    menu.onchange = () => {
+      let id = menu.value;
+      if (id === '+') {
+        const ids = profiles();
+        id = 'P' + String(ids.length + 1).padStart(2, '0');
+        device.set('mfa.profiles', JSON.stringify([...ids, id]));
+      }
+      MFA.persist();
+      device.set('mfa.active', id);
+      if (device.get('mfa.active') !== id || !profiles().includes(id)) {
+        menu.value = MFA.profile;
+        return MFA.toast(MFA.tr('無法保存，請開啟本機儲存。','Enable local storage to switch participants.'));
+      }
+      location.reload();
+    };
+  }
   MFA.lang = MFA.ls.get('mfa.lang') || ((navigator.language || '').startsWith('zh') ? 'zh' : 'zh');
   MFA.tr = (zh, en) => (MFA.lang === 'en' ? en : zh);
   MFA.L = a => (Array.isArray(a) ? (a.length > 1 ? MFA.tr(a[0], a[1]) : a[0]) : a);
@@ -379,6 +427,7 @@
     MFA.$$('a', nav).forEach(a => a.onclick = () => MFA.$('#drawer').classList.remove('open'));
   };
   MFA.renderChrome = function () {
+    profileMenu();
     MFA.$('#langBtn').textContent = MFA.lang === 'en' ? '中文' : 'EN';
     MFA.$('#menuBtn').innerHTML = MFA.icon('menu') + `<span>${tr('實驗室', 'Labs')}</span>`;
     MFA.$('#fab').innerHTML = MFA.icon('chat', 20) + `<span class="fab-t">${tr('AI 助教', 'AI tutor')}</span>`; MFA.$('#fab').setAttribute('aria-label', tr('AI 助教', 'AI tutor'));

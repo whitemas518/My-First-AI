@@ -2,7 +2,7 @@
    - four panels: 圖表 (main visual) · 數據 (other visuals + run history, as tabs) · 說明 (one question at a time) · 操作 (settings)
    - one inquiry question at a time; after the result the learner presses 下一題, finished questions can be reopened to review
    - code panel hidden behind a 顯示程式碼 switch
-   - one step-by-step guide (merges the old tour and one-click demo); the learner presses 下一步 for every step */
+   - one step-by-step guide (merges the old tour and one-click demo); uses the shared interactive tutorial */
 (function () {
   const $ = MFA.$, $$ = MFA.$$, tr = (z, e) => MFA.tr(z, e), L = v => MFA.L(v), esc = s => MFA.esc(s);
   const PRIMARY = { umbrella: 1 }; // which card of the visual column is the main picture (default: the first)
@@ -223,68 +223,6 @@
   MFA.q4stick = stick;
   window.addEventListener('resize', () => { const s = MFA.current && MFA.store[MFA.current.id]; if (s && s.inqObj && s.inqObj.overlay) setTimeout(() => s.inqObj.overlay(), 220); });
 
-  /* ---------- one guide: explain each step and do it, learner presses 下一步 ---------- */
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  async function trainAndWait(id) {
-    const s = MFA.store[id]; const before = (s.runs || []).length;
-    const btn = $('.q4-ops .btn.go') || $('main .btns .btn.go'); if (!btn) return;
-    btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); await wait(500); btn.click();
-    for (let t = 0; t < 900; t++) { await wait(100); if ((MFA.store[id].runs || []).length > before) break; if (MFA.current !== MFA.labs[id]) throw new Error('left'); }
-    while (MFA.trainStage && MFA.trainStage.open) { await wait(200); if (MFA.current !== MFA.labs[id]) throw new Error('left'); }
-    await wait(500);
-  }
-  const setCtl = async (k, i, v) => { await wait(300); (MFA._demoHelpers || {}).setCtl(k, i, v); };
-  MFA.guide = function (id) {
-    const s = MFA.store[id]; if (!s || !s.inqObj) return;
-    const D = (MFA._DEMO || {})[id] || {}, H = { ...(MFA._demoHelpers || {}), setCtl, trainAndWait };
-    const q = s.inqObj.q, d = D[q.id];
-    const vn = esc(L(q.varName)), mn = esc(L(q.metricName));
-    const fmtV = v => esc(Array.isArray(v) ? v.join(' + ') : (q.fmtVar ? q.fmtVar(v) : v));
-    const cellEl = k => $('.q4-' + k);
-    const steps = [];
-    steps.push({ el: () => $(`#inq-${id} .q`), t: tr(`這一站要回答的問題是：「${esc(L(q.text))}」。右上角的「說明」區一次只放一個問題，做完按「下一題」才會換。`, `This lab asks: “${esc(L(q.text))}”. The Explain panel holds one question at a time; press “Next” to move on.`) });
-    steps.push({ el: () => $(`#inq-${id} .opts`), t: tr('動手前先猜。按「下一步」我會先幫你選一個預測（你也可以自己改）。', 'Guess before you experiment. On “Next” I will pick a prediction for you (you can change it).'),
-      act: async () => { const o = $(`#inq-${id} .opts input`); if (o && !s.inq.pred[q.id]) o.click(); } });
-    if (d && d.pre) steps.push({ el: () => cellEl('ops'), t: tr('先把實驗準備好：設定問題需要的起始條件。', 'First set up the starting conditions this question needs.'), act: async () => { for (const p of d.pre) await H.setCtl(p[0], p[1], p[2]); } });
-    const vals = d && !d.once ? d.v : [];
-    vals.forEach((v, i) => {
-      steps.push({ el: () => cellEl('ops'), t: i === 0
-        ? tr(`「操作」區：只改一個條件。這次把「${vn}」設成 <b>${fmtV(v)}</b>，其他保持不變。`, `Controls: change one thing only. Set “${vn}” to <b>${fmtV(v)}</b> and keep the rest.`)
-        : tr(`現在只把「${vn}」改成 <b>${fmtV(v)}</b>，其他完全不動，這樣差異才能歸因到它。`, `Now change only “${vn}” to <b>${fmtV(v)}</b> so any difference can be blamed on it.`),
-        act: async () => { if (d.ctl[0] === 'select2') { await H.setCtl('select', 'fr-fx', v[0]); await H.setCtl('select', 'fr-fy', v[1]); } else await H.setCtl(d.ctl[0], d.ctl[1], v); } });
-      steps.push({ el: () => cellEl('chart'), t: i === 0
-        ? tr('按「下一步」開始訓練，盯著左上「圖表」：模型每更新一次，畫面就跟著變。', 'Press “Next” to train and watch the Chart: it changes every time the model updates.')
-        : tr('再訓練一次，和剛剛的圖比較：哪裡不一樣？', 'Train again and compare with the last picture: what is different?'),
-        act: async () => { await H.trainAndWait(id); }, busy: tr('訓練中…', 'Training…') });
-      if (i === 0) steps.push({ el: () => cellEl('data'), t: tr(`左下「數據」區用分頁放模型內部的數字和訓練曲線；「${mn}」的每次結果都記在「歷次紀錄」分頁。`, `The Numbers panel keeps the model’s internals and curves in tabs; every “${mn}” result is in the run-history tab.`) });
-    });
-    if (d && d.once) steps.push({ el: () => cellEl('chart'), t: tr('按「下一步」訓練，看「圖表」怎麼變。', 'Press “Next” to train and watch the Chart.'), act: async () => { await H.trainAndWait(id); }, busy: tr('訓練中…', 'Training…') });
-    if (d) steps.push({ el: () => $(`#inq-${id} .verdict-box`), t: tr('兩次結果出來後，系統會對照你的預測，並解釋原因。讀完「為什麼？」再按「下一題」。', 'With two results, your prediction is checked and explained. Read “Why?”, then press “Next question”.') });
-    else steps.push({ el: () => cellEl('ops'), t: tr(`這個問題請你自己來：只改「${vn}」，訓練兩次以上，結果會出現在「說明」區。`, `Try this one yourself: change only “${vn}”, train at least twice, and the result appears in Explain.`) });
-    if ($('#code-sw')) steps.push({ el: () => $('#code-sw').closest('.code-sw'), t: tr('想看背後的 Python？打開「顯示程式碼」，設定會同步改寫程式。平常可以關著。', 'Curious about the Python? Turn on “Show code”; it follows your settings. Keep it off otherwise.') });
-    steps.push({ el: () => d ? cellEl('ops') : null, t: tr(`換你動手：把「${vn}」改成剛剛沒用過的值，再訓練一次，看結論是否一樣。`, `Your turn: set “${vn}” to a value not used yet, train again, and see if the conclusion holds.`), last: true });
-
-    let i = 0, hi = null, alive = true;
-    let box = $('#tour'); if (!box) { box = document.createElement('div'); box.id = 'tour'; document.body.appendChild(box); }
-    const clear = () => { if (hi) hi.classList.remove('tour-hi'); hi = null; };
-    const end = () => { alive = false; clear(); box.className = ''; box.innerHTML = ''; MFA.ls.set('mfa.tour.' + id, '1'); };
-    const show = (busy) => {
-      clear(); const st = steps[i]; const el = st.el && st.el();
-      if (el) { MFA.showPane(el); hi = el; el.classList.add('tour-hi'); el.scrollIntoView({ behavior: 'smooth', block: el.offsetHeight > window.innerHeight * 0.55 ? 'start' : 'center' }); }
-      box.className = 'open';
-      box.innerHTML = `<div class="tb"><div class="small">${tr('逐步導覽', 'Step-by-step guide')} · ${i + 1}/${steps.length}</div><div class="steps">${steps.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
-        <div style="margin:6px 0 10px">${st.t}</div>
-        <div class="btns" style="margin:0"><button class="btn go sm" id="tour-n" ${busy ? 'disabled' : ''}>${busy ? busy : st.last ? tr('開始動手！', 'Let me try!') : tr('下一步 →', 'Next →')}</button>${i ? `<span></span>` : ''}<button class="btn sm" id="tour-s">${tr('結束導覽', 'End guide')}</button></div></div>`;
-      $('#tour-s').onclick = end;
-      $('#tour-n').onclick = async () => {
-        if (st.last) { end(); const t = d && H.ctlEl ? H.ctlEl(d) : null; if (t && H.pointAt) H.pointAt(t); return; }
-        if (st.act) { show(st.busy || tr('進行中…', 'Working…')); try { await st.act(); } catch (e) { return end(); } await wait(300); if (!alive) return; }
-        i++; show();
-      };
-    };
-    show();
-  };
-
   /* ---------- hook into every lab render ---------- */
   const _enh = MFA.enhance;
   MFA.enhance = function (main, lab) {
@@ -293,12 +231,7 @@
     build(main, lab);
     const s = MFA.store[lab.id] || {};
     if (s.inqObj) s.inqObj.update();
-    // header: one guide button instead of tour + demo
-    const bar = $('#hd-map') && $('#hd-map').parentNode;
-    if (bar && s.inqObj && !$('#hd-guide', bar)) {
-      const b = document.createElement('button'); b.className = 'btn sm dark'; b.id = 'hd-guide';
-      b.innerHTML = `${MFA.icon('play', 16)}${tr('逐步導覽', 'Step-by-step guide')}`; b.onclick = () => MFA.guide(lab.id); bar.appendChild(b);
-    }
+    MFA.refreshTour?.(lab.id);
   };
   // jumping to a step also opens the right tab
   const _go = MFA.Flow.prototype.go;

@@ -15,11 +15,12 @@
     main.innerHTML = `
       <section class="hero">
         <div class="small" style="font-weight:800;color:var(--terra-d)">${tr('原力覺醒 · 2026 電機資訊學院專題暨創意構想競賽', '原力覺醒 · 2026 EECS Creative Concept Competition')}</div>
-        <p class="big">Learning AI by Training AI.</p>
-        <p class="sub">${tr('透過訓練 AI，認識 AI。', 'Understand AI by training it yourself.')}</p>
-        <h2 style="margin-top:4px">My First AI｜${tr('從 AI 使用者到 AI 理解者', 'From AI user to AI understander')}</h2>
-        <p>${tr('以生活情境、真實模型訓練與控制變因實驗，帶零基礎學習者理解 AI 的資料、模型、學習與推論機制，並連結到現代生成式 AI。不必寫程式，每個模型都在你的瀏覽器裡真的訓練。', 'Everyday scenarios, real model training and controlled experiments help complete beginners understand how AI uses data, models, learning and inference — and connect it to modern generative AI. No coding needed: every model really trains in your browser.')}</p>
-        <div class="btns"><a class="btn go" href="#fruit" style="text-decoration:none">${tr('從第一個實驗開始', 'Start the first lab')}${MFA.icon('arrow', 16)}</a><a class="btn" href="#test" style="text-decoration:none">${tr('前測／後測', 'Pre/post test')}</a><button class="btn" type="button" id="hm-intro">${MFA.icon('play', 16)}${tr('播放開場動畫', 'Play intro')}</button></div>
+        <h1 class="big">${tr('AI 怎麼學會判斷？', 'How does AI learn?')}</h1>
+        <p class="sub">${tr('換一個條件，看 AI 的答案怎麼變。', 'Change one thing. See how AI responds.')}</p>
+        <p>${tr('30 秒看懂玩法：選一個任務，親手訓練，再用新資料檢驗。模型就在瀏覽器裡運算，不需要寫程式。', 'In 30 seconds: choose a mission, train a model and try it on fresh data. Real models run in your browser. No coding needed.')}</p>
+        ${MFA.gameMenu()}
+        <h2>${tr('15 分鐘以上 · 深入四階段、十個實驗室', '15+ min · Explore 4 stages and 10 labs')}</h2>
+        <div class="btns"><a class="btn go" href="#fruit" style="text-decoration:none">${tr('從第一個實驗開始', 'Start the first lab')}${MFA.icon('arrow', 16)}</a><a class="btn" href="#test" style="text-decoration:none">${tr('選用前後測', 'Optional tests')}</a><button class="btn" type="button" id="hm-intro">${MFA.icon('play', 16)}${tr('播放開場動畫', 'Play intro')}</button></div>
         <div class="home-sec"><a href="#thread"><span class="hs-ic">${MFA.icon('compass', 20)}</span><span class="hs-tx"><b>${tr('知識主線', 'The thread')}</b><span>${tr('每一站從上一站的失敗開始', 'Each stage starts where the last one fails')}</span></span><span class="hs-go">${MFA.icon('arrow', 16)}</span></a><a href="#map"><span class="hs-ic">${MFA.icon('map', 20)}</span><span class="hs-tx"><b>${tr('學習地圖', 'Learning map')}</b><span>${tr('看看自己走到哪、還缺哪些概念', 'See where you are and which ideas are left')}</span></span><span class="hs-go">${MFA.icon('arrow', 16)}</span></a><a href="#teacher"><span class="hs-ic">${MFA.icon('book', 20)}</span><span class="hs-tx"><b>${tr('教師／課堂使用說明', 'For teachers')}</b><span>${tr('建議課堂流程與帶領技巧', 'Lesson plan and facilitation tips')}</span></span><span class="hs-go">${MFA.icon('arrow', 16)}</span></a></div>
         ${done ? `<div class="small">${tr(`你已完成 ${done} / ${total} 個實驗的探究流程。`, `You have completed the inquiry in ${done} of ${total} labs.`)}</div>` : ''}
       </section>
@@ -87,23 +88,22 @@
   ];
   const LIKERT_POST = [['這個平台容易使用。', 'This platform is easy to use.'], ['我對這個平台感到滿意。', 'I am satisfied with this platform.']];
   MFA.pages.test = function (main) {
-    const st = MFA.store._test = MFA.store._test || { mode: 'pre', code: MFA.ls.get('mfa.pcode') || '', a: {}, l: {} };
-    const recs = JSON.parse(MFA.ls.get('mfa.tests') || '[]');
+    const st = MFA.store._test = MFA.store._test || { mode: 'pre', code: MFA.profile, a: {}, l: {} };
+    const recs = JSON.parse(MFA.ls.get('mfa.results') || '[]');
     const likerts = st.mode === 'post' ? LIKERT.concat(LIKERT_POST) : LIKERT;
     main.innerHTML = `<div class="card"><h1>${tr('前測／後測', 'Pre-test / post-test')}</h1>
-      <p class="small">${tr('使用平台前做「前測」，使用後做「後測」，比較 AI 理解、操作信心與學習興趣的變化。結果只存在這台裝置上，可匯出 CSV。', 'Take the pre-test before using the platform and the post-test after, to compare understanding, confidence and interest. Results stay on this device and can be exported as CSV.')}</p>
-      <div class="grid g2"><div class="ctl"><div class="lbl">${tr('受試者代號（請勿填真實姓名）', 'Participant code (no real names)')}</div><input type="text" id="ts-code" value="${esc(st.code)}" placeholder="P01"></div>
+      <p class="small">${tr('前測與後測皆可自由選做。前測不公布答案。結果只存在這台裝置上，可匯出 CSV。', 'Both tests are optional. The pre-test does not reveal answers. Results stay on this device and can be exported as CSV.')}</p>
+      <div class="grid g2"><div class="ctl"><div class="lbl">${tr('匿名代號（從頁首新增或切換）', 'Anonymous code (switch or add above)')}</div><input type="text" id="ts-code" value="${esc(st.code)}" readonly></div>
       <div class="ctl"><div class="lbl">${tr('測驗類型', 'Type')}</div>${MFA.seg('ts-mode', [['pre', ['前測', 'Pre-test']], ['post', ['後測', 'Post-test']]], st.mode)}</div></div></div>
       <div class="card"><span class="sec-label">${tr('一、知識理解（單選）', 'Part 1: Understanding (single choice)')}</span>
         ${QUIZ.map((q, i) => `<div style="margin:10px 0"><b>${i + 1}. ${esc(L(q.q))}</b><div class="opts">${q.o.map((o, j) => `<label class="${st.a[i] === j ? 'on' : ''}"><input type="radio" name="tq${i}" value="${j}" ${st.a[i] === j ? 'checked' : ''}> ${esc(L(o))}</label>`).join('')}</div></div>`).join('')}</div>
       <div class="card"><span class="sec-label">${tr('二、自我評估（1＝非常不同意，5＝非常同意）', 'Part 2: Self-rating (1 = strongly disagree, 5 = strongly agree)')}</span>
         ${likerts.map((q, i) => `<div style="margin:10px 0"><b>${esc(L(q))}</b><div class="seg" data-lk="${i}">${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}" class="${st.l[i] === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>`).join('')}</div>
       <div class="btns"><button class="btn go" id="ts-submit">${tr('送出', 'Submit')}</button></div><div id="ts-result"></div>
-      <div class="card"><span class="sec-label">${tr('此裝置上的紀錄', 'Records on this device')}</span>
+      <div class="card"><span class="sec-label">${tr('此體驗者的本機紀錄', 'Local records for this participant')}</span>
         ${recs.length ? `<div class="scroll-x"><table class="t"><tr><th>${tr('代號', 'Code')}</th><th>${tr('類型', 'Type')}</th><th>${tr('時間', 'Time')}</th><th>${tr('得分', 'Score')}</th><th>${tr('完成實驗數', 'Labs done')}</th></tr>${recs.slice().reverse().map(r => `<tr><td>${esc(r.code)}</td><td>${r.mode === 'pre' ? tr('前測', 'pre') : tr('後測', 'post')}</td><td>${new Date(r.time).toLocaleString()}</td><td>${r.score}/${QUIZ.length}</td><td>${r.labsDone}</td></tr>`).join('')}</table></div>` : `<div class="small">${tr('尚無紀錄', 'No records yet')}</div>`}
         <div class="btns"><button class="btn sm" id="ts-csv">${tr('匯出 CSV', 'Export CSV')}</button><button class="btn sm" id="ts-copy">${tr('複製 CSV', 'Copy CSV')}</button><button class="btn sm" id="ts-clear">${tr('清除紀錄', 'Clear records')}</button></div></div>`;
-    $('#ts-code').oninput = e => { st.code = e.target.value.trim(); MFA.ls.set('mfa.pcode', st.code); };
-    MFA.bindSeg(main, 'ts-mode', v => { st.mode = v; st.l = {}; MFA.render(); });
+    MFA.bindSeg(main, 'ts-mode', v => { st.mode = v; st.a = {}; st.l = {}; MFA.render(); });
     QUIZ.forEach((_, i) => $$(`input[name=tq${i}]`).forEach(r => r.onchange = () => { st.a[i] = +r.value; $$(`input[name=tq${i}]`).forEach(x => x.parentElement.classList.toggle('on', x.checked)); }));
     $$('[data-lk]').forEach(el => $$('button', el).forEach(b => b.onclick = () => { st.l[+el.dataset.lk] = +b.dataset.v; $$('button', el).forEach(x => x.classList.toggle('on', x === b)); }));
     $('#ts-submit').onclick = () => {
@@ -115,15 +115,15 @@
       const rec = { code: st.code, mode: st.mode, time: Date.now(), score, answers: QUIZ.map((_, i) => st.a[i]), likert: likerts.map((_, i) => st.l[i]),
         labsDone: labs.filter(k => MFA.progress[k] && MFA.progress[k].doneAt).length, trains: labs.reduce((s, k) => s + ((MFA.progress[k] && MFA.progress[k].trains) || 0), 0),
         firstTrainSec: firstTrain.length ? Math.round((Math.min(...firstTrain) - MFA.progress._start) / 1000) : '' };
-      recs.push(rec); MFA.ls.set('mfa.tests', JSON.stringify(recs));
+      recs.push(rec); MFA.ls.set('mfa.results', JSON.stringify(recs));
       st.a = {}; st.l = {};
       MFA.render();
-      $('#ts-result').innerHTML = `<div class="verdict ok"><b>${tr('已記錄！得分', 'Saved! Score')}：${score} / ${QUIZ.length}</b><br>${QUIZ.map((q, i) => `${i + 1}. ${rec.answers[i] === q.a ? '' : '' + tr('正解', 'answer') + '：' + esc(L(q.o[q.a]))}`).join('<br>')}</div>`;
+      $('#ts-result').innerHTML = rec.mode === 'pre' ? tr('前測已儲存。可以直接開始遊戲。', 'Pre-test saved. You can start playing now.') : `<div class="verdict ok"><b>${tr('已記錄！得分', 'Saved! Score')}：${score} / ${QUIZ.length}</b><br>${QUIZ.map((q, i) => `${i + 1}. ${rec.answers[i] === q.a ? '' : '' + tr('正解', 'answer') + '：' + esc(L(q.o[q.a]))}`).join('<br>')}</div>`;
       $('#ts-result').scrollIntoView({ behavior: 'smooth' });
     };
     const makeCsv = () => {
-      const head = ['code', 'mode', 'time', 'score', ...QUIZ.map((_, i) => 'q' + (i + 1)), 'understand', 'confidence', 'interest', 'usability', 'satisfaction', 'labs_done', 'train_runs', 'first_train_sec'];
-      const rows = recs.map(r => [r.code, r.mode, new Date(r.time).toISOString(), r.score, ...r.answers, ...[0, 1, 2, 3, 4].map(i => r.likert[i] != null ? r.likert[i] : ''), r.labsDone, r.trains, r.firstTrainSec]);
+      const head = ['participant_id', 'code', 'mode', 'time', 'score', ...QUIZ.map((_, i) => 'q' + (i + 1)), 'understand', 'confidence', 'interest', 'usability', 'satisfaction', 'labs_done', 'train_runs', 'first_train_sec'];
+      const rows = recs.map(r => [MFA.profile, r.code, r.mode, new Date(r.time).toISOString(), r.score, ...r.answers, ...[0, 1, 2, 3, 4].map(i => r.likert[i] != null ? r.likert[i] : ''), r.labsDone, r.trains, r.firstTrainSec]);
       return [head, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
     };
     $('#ts-copy').onclick = async () => { try { await navigator.clipboard.writeText(makeCsv()); MFA.toast(tr('已複製，可貼到試算表', 'Copied — paste into a spreadsheet')); } catch (e) { MFA.toast(tr('無法複製', 'Copy failed')); } };
@@ -131,6 +131,6 @@
       const csv = makeCsv();
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'my_first_ai_tests.csv'; a.click();
     };
-    $('#ts-clear').onclick = () => { if (!recs.length) return; MFA.ls.del('mfa.tests'); MFA.render(); };
+    $('#ts-clear').onclick = () => { if (!recs.length) return; MFA.ls.del('mfa.results'); MFA.render(); };
   };
 })();

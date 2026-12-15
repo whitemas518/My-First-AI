@@ -9,8 +9,8 @@
   (function () {
     const ID = 'mlp';
     const SETS = {
-      ripe: { name: ['香蕉好不好吃（成熟度）', 'Is the banana tasty? (ripeness)'], fx: ['顏色（綠→黃→褐）', 'Colour (green→yellow→brown)'], fy: ['軟硬度', 'Softness'],
-        lab: [['😖 不好吃', '😖 Not tasty'], ['😋 好吃', '😋 Tasty']], gen: (r) => { const x = r() * 2 - 1, y = r() * 2 - 1; const d = (x * 0.9) ** 2 + (y * 1.1) ** 2; return { x, y, c: d < 0.38 ? 1 : 0 }; } },
+      ripe: { name: ['香蕉出貨成熟度（模擬）', 'Banana shipping readiness (simulation)'], fx: ['顏色（綠→黃→褐）', 'Colour (green→yellow→brown)'], fy: ['軟硬度', 'Softness'],
+        lab: [['⏸ 暫緩出貨', '⏸ Hold'], ['✓ 合格', '✓ Ship-ready']], gen: (r) => { const x = r() * 2 - 1, y = r() * 2 - 1; const d = (x * 0.9) ** 2 + (y * 1.1) ** 2; return { x, y, c: d < 0.38 ? 1 : 0 }; } },
       ao: { name: ['蘋果 vs 橘子（顏色、重量）', 'Apple vs orange (colour, weight)'], fx: ['顏色', 'Colour'], fy: ['重量', 'Weight'],
         lab: [['🍊 橘子', '🍊 Orange'], ['🍎 蘋果', '🍎 Apple']], gen: (r) => { const c = r() < 0.5 ? 1 : 0; return { x: (c ? -0.5 : 0.25) + ML.randn(r) * 0.28, y: (c ? 0.35 : -0.25) + ML.randn(r) * 0.28, c }; } }
     };
@@ -75,7 +75,7 @@
       else {
         const te = s.data.filter(d => d.test), trn = s.data.filter(d => !d.test);
         const a = acc(s.models.b, trn), b = acc(s.models.b, te);
-        if (s.p.set === 'ripe' && acc(s.models.a, te) < 0.75) h.push(['看邏輯斯迴歸的底色：它只能畫一條直線，所以永遠圍不住中間「好吃」的區域。', 'Look at the logistic background: it can only draw one straight line, so it can never enclose the tasty middle region.']);
+        if (s.p.set === 'ripe' && acc(s.models.a, te) < 0.75) h.push(['看邏輯斯迴歸的底色：它只能畫一條直線，所以永遠圍不住中間「合格」的區域。', 'Look at the logistic background: it can only draw one straight line, so it can never enclose the ship-ready middle region.']);
         if (a - b > 0.12) h.push(['MLP 訓練準確率遠高於測試準確率：可能「過度擬合」，試著減少神經元或增加資料。', 'MLP train accuracy is far above test: likely overfitting. Try fewer neurons or more data.']);
         if (s.p.set === 'ao') h.push(['這份資料用直線就能分得很好，簡單模型已經夠用——深度學習不一定總是比較好。', 'This data is separable by a line, so the simple model suffices — deep learning is not always better.']);
       }
@@ -117,10 +117,10 @@
       render(main) {
         const s = S(); s.flow = new MFA.Flow(ID); s.cp = s.cp || new MFA.CodePanel(ID); if (!s.data) makeData(s);
         const qs = [
-          { id: 'model', kind: 'cat', text: ['判斷「香蕉好不好吃」，哪個模型的測試準確率比較高？', 'For “is the banana tasty?”, which model has higher test accuracy?'], var: 'model', varName: ['模型', 'model'], metric: 'testAcc', metricName: ['測試準確率', 'test accuracy'], better: 'high', fmtMetric: pct,
+          { id: 'model', kind: 'cat', text: ['判斷「香蕉成熟度是否符合出貨條件」，哪個模型的測試準確率比較高？', 'For “is the banana ready to ship?”, which model has higher test accuracy?'], var: 'model', varName: ['模型', 'model'], metric: 'testAcc', metricName: ['測試準確率', 'test accuracy'], better: 'high', fmtMetric: pct,
             fmtVar: v => v === 'mlp' ? 'MLP' : tr('邏輯斯迴歸', 'logistic regression'), filter: r => r.params.set === 'ripe',
             options: [{ v: 'logistic', label: ['邏輯斯迴歸', 'Logistic regression'] }, { v: 'mlp', label: ['多層感知器 MLP', 'MLP'] }],
-            why: ['香蕉太生（綠、硬）或太熟（褐、軟）都不好吃，只有中間剛好——「好吃」的區域是被包圍的一塊。邏輯斯迴歸只能畫直線；MLP 的隱藏神經元能組合出彎曲、封閉的邊界。但若換成「蘋果 vs 橘子」，兩者差不多，簡單模型就夠用。', 'Bananas are not tasty when too green/hard or too brown/soft — the tasty region is an enclosed patch. Logistic regression draws straight lines; an MLP’s hidden neurons combine into curved, closed boundaries. On apple vs orange both do similarly, so the simple model is enough.'] },
+            why: ['香蕉太生（綠、硬）或太熟（褐、軟）都暫緩出貨，只有中間剛好——「合格」的區域是被包圍的一塊。邏輯斯迴歸只能畫直線；MLP 的隱藏神經元能組合出彎曲、封閉的邊界。但若換成「蘋果 vs 橘子」，兩者差不多，簡單模型就夠用。', 'Bananas are not ready when too green/hard or too brown/soft — the ship-ready region is an enclosed patch. Logistic regression draws straight lines; an MLP’s hidden neurons combine into curved, closed boundaries. On apple vs orange both do similarly, so the simple model is enough.'] },
           { id: 'neurons', text: ['MLP 每層神經元變多時，訓練準確率會？', 'With more neurons per layer, what happens to MLP train accuracy?'], var: 'neurons', varName: ['每層神經元', 'neurons per layer'], metric: 'trainAcc', metricName: ['訓練準確率', 'train accuracy'], fmtMetric: pct, filter: r => r.params.model === 'mlp',
             why: ['神經元越多，模型越有彈性，能貼合更複雜的形狀，訓練準確率通常提高；但太多時可能連資料中的雜訊都背下來，測試準確率反而不升——這叫過度擬合。比較時也看看測試準確率！', 'More neurons give more flexibility, so train accuracy usually rises; but too many can memorise noise and test accuracy may not improve — overfitting. Check test accuracy too!'] }
         ];
@@ -173,7 +173,7 @@
     }
     MFA.DATA = MFA.DATA || {};
     MFA.DATA.spend6 = function (seed = 4, spread = 1) {
-      const t = { p: { seed, spread } }; makeData(t); return { X: t.X, g: t.data.map(d => d.g), cats: CATS };
+      const t = { p: { seed, spread } }; makeData(t); return { X: t.X, raw: t.data.map(d => d.v), g: t.data.map(d => d.g), cats: CATS };
     };
     function makeData(s) {
       const r = ML.rng(s.p.seed * 13); s.data = [];
@@ -383,13 +383,28 @@
     let anim = null;
     function train() {
       const s = S(); if (anim) return;
-      const mi = mapInfo(); s.map = mi; const env = new ML.Grid(W, H, mi.cells, mi.start, { goal: 10, trap: -10, step: -0.1 }); s.envObj = env;
+      $('#dq-train').disabled = true;
+      const mi = mapInfo();
+      const advance = comparison(s, mi, { goal: 10, trap: -10, step: -0.1 }, frac => {
+        drawGrids(); MFA.busy('#dq-train', frac);
+      }, (gT, gD) => {
+        anim = null; MFA.busy('#dq-train', null);
+        s.runs.push({ id: s.runs.length + 1, params: { ...s.p, map: mi.cells.join('') }, metrics: { dqnRet: gD.ret, dqnReach: gD.reached ? 1 : 0, tabRet: gT.ret, params: s.net.paramCount() }, curve: MFA.down(MFA.smooth(s.retD, 15)), curveName: ['DQN 每回合總獎勵', 'DQN return per episode'] });
+        s.flow.mark('train'); history(); s.inqObj.update(); hints();
+      });
+      const tick = () => { if (advance()) anim = requestAnimationFrame(tick); };
+      anim = requestAnimationFrame(tick);
+    }
+    // The lab and driving challenge share the same training loop and checkpoint rule.
+    function comparison(s, mi, rewards, progress, finish) {
+      s.map = mi;
+      const env = new ML.Grid(W, H, mi.cells, mi.start, rewards); s.envObj = env;
       const r = ML.rng(s.p.seed * 7 + 3);
       const nIn = s.p.enc === 'onehot' ? 36 : 2;
       s.net = new ML.MLP([nIn, s.p.hidden, 4], { act: 'relu', out: 'linear', seed: s.p.seed });
       const target = s.net.clone(); s.Q = Array.from({ length: 36 }, () => [0, 0, 0, 0]);
       s.retD = []; s.retT = []; s.lossD = []; const mem = []; let steps = 0; let best = null;
-      const E = s.p.episodes; $('#dq-train').disabled = true;
+      const E = s.p.episodes;
       const epsAt = e => Math.max(0.05, 1 - e / (0.6 * E));
       const pick = (q, eps) => r() < eps ? Math.floor(r() * 4) : ML.argmax(q);
       const tick = () => {
@@ -421,19 +436,25 @@
           s.retD.push(ret); s.lossD.push(lc ? ls / lc : NaN);
           if ((e + 1) % 10 === 0) { const g = ML.greedyRollout(env, st2 => s.net.predict(enc(s, st2)), 40); if (!best || g.ret > best.ret) best = { ret: g.ret, net: s.net.clone() }; }
         }
-        drawGrids(); MFA.busy('#dq-train', s.retD.length / E);
-        if (s.retD.length < E) anim = requestAnimationFrame(tick);
+        progress(s.retD.length / E);
+        if (s.retD.length < E) return true;
         else {
-          anim = null; MFA.busy('#dq-train', null);
           // checkpoint: keep the network snapshot whose greedy policy scored best (standard practice for unstable DQN training)
           if (best) { const gNow = ML.greedyRollout(env, st2 => s.net.predict(enc(s, st2)), 40); if (best.ret > gNow.ret) s.net = best.net; }
           const gD = ML.greedyRollout(env, st2 => s.net.predict(enc(s, st2)), 40), gT = ML.greedyRollout(env, st2 => s.Q[st2], 40);
-          s.runs.push({ id: s.runs.length + 1, params: { ...s.p, map: mi.cells.join('') }, metrics: { dqnRet: gD.ret, dqnReach: gD.reached ? 1 : 0, tabRet: gT.ret, params: s.net.paramCount() }, curve: MFA.down(MFA.smooth(s.retD, 15)), curveName: ['DQN 每回合總獎勵', 'DQN return per episode'] });
-          s.flow.mark('train'); history(); s.inqObj.update(); hints();
+          finish(gT, gD);
         }
       };
-      anim = requestAnimationFrame(tick);
+      return tick;
     }
+    MFA.compareDrive = (cells, rewards, episodes, progress, finish) => {
+      const p = { enc: 'onehot', hidden: 32, episodes, lr: 0.01, gamma: 0.9, sync: 100, seed: 2 };
+      const tick = comparison({ p }, { cells, start: [0, 0] }, rewards, progress, finish);
+      let frame;
+      const loop = () => { if (tick()) frame = requestAnimationFrame(loop); };
+      frame = requestAnimationFrame(loop);
+      return () => cancelAnimationFrame(frame);
+    };
     function history() {
       const el = $('#dq-hist'); if (!el) return;
       MFA.renderHistory(el, ID, S().runs, [{ k: 'enc', label: ['輸入', 'Input'], f: v => v === 'onehot' ? 'one-hot' : 'x,y' }, { k: 'hidden', label: ['隱藏', 'Hidden'] }, { k: 'episodes', label: ['回合', 'Episodes'] },

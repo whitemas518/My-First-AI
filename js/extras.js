@@ -129,7 +129,7 @@
 
   // ---------- onboarding tour ----------
   const TOUR = [
-    ['① 每個實驗都從一個「探究問題」開始。可以用下拉選單換問題。', '① Every lab starts with an inquiry question. Use the drop-down to switch questions.'],
+    ['① 每個實驗都從一個「探究問題」開始。先看看要觀察什麼，再做預測。', '① Every lab starts with an inquiry question. Read the question before predicting.'],
     ['② 動手前先猜猜看：選一個你預測的結果。', '② Before experimenting, guess: pick your predicted outcome.'],
     ['③ 控制變因：一次只改一個設定，其他保持不變。', '③ Controlled variables: change one setting at a time and keep the rest the same.'],
     ['④ 按這裡讓模型真的訓練。改變設定後再訓練一次，就能比較。', '④ Press here to really train the model. Change a setting and train again to compare.'],
@@ -190,10 +190,11 @@
       $('#demo-stop').onclick = () => banner(''); setTimeout(() => { if ($('#demo-banner') && /第一個實驗|own experiment/.test($('#demo-banner').textContent)) banner(''); }, 9000);
     }
   }
-  MFA._DEMO = DEMO; MFA._demoHelpers = { setCtl, flash, ctlEl, pointAt };
+
   const tutorialTitle = () => tr('互動式操作導覽', 'Interactive Tutorial');
   let activeTour = null;
 
+  MFA.refreshTour = id => { if (activeTour?.id === id) activeTour.redraw(); };
   MFA.tour = function (id) {
     const s = MFA.store[id];
     if (!s?.inqObj || !DEMO[id] || activeTour) return;
@@ -217,14 +218,14 @@
     document.body.appendChild(box);
     const prev = $('#tour-p'), play = $('#tour-play'), next = $('#tour-n');
     const inquiry = sel => $('#inq-' + id + ' ' + sel);
-    const train = () => $('main .lab-grid .btns .btn.go');
+    const train = () => $('#nt-gen') || $('.q4-ops .btns .btn.go') || $('main .lab-grid .btns .btn.go');
     const history = () => $('main [id$="-hist"]');
     const line = () => {
       const lines = $$('#code-' + id + ' .ln');
       const explained = el => s.cp.lines[+el.dataset.i]?.e;
       return lines.find(el => el.classList.contains('chg') && explained(el)) || lines.find(explained) || lines[0];
     };
-    const targets = [() => inquiry('.inq-sel') || inquiry('.q'), () => inquiry('.opts'), () => ctlEl(d), train, history, line];
+    const targets = [() => inquiry('.qhead') || inquiry('.q'), () => inquiry('.opts'), () => ctlEl(d), train, history, line];
     let i = 0, paused = false, hi, target, timer, due, remaining, pending, before = null;
     let copy;
 
@@ -246,6 +247,9 @@
       target = find;
       hi = find?.();
       if (!hi) return;
+      MFA.showPane?.(hi);
+      const code = hi.closest('.q4-code');
+      if (code) { code.hidden = false; $('#code-sw').checked = true; }
       hi.closest('.card')?.classList.remove('collapsed');
       hi.classList.add('tour-hi');
       hi.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
@@ -267,13 +271,13 @@
     function end(complete = false) {
       clearTimeout(timer);
       highlight(null);
-      document.removeEventListener('change', changed);
+      document.removeEventListener('click', changed);
       box.remove();
       activeTour = null;
       stopRun();
       if (complete && s.runs.length) handoff(id, q(), d);
     }
-    function step(index) {
+    function step(index, manual = false) {
       if (index >= TOUR.length) return end(true);
       if (index < 0) return;
       highlight(null);
@@ -281,15 +285,16 @@
       i = index;
       copy = () => L(TOUR[i]);
       paint();
+      if (manual) highlight(targets[i]);
       schedule(() => {
-        highlight(targets[i]);
-        schedule(demonstrate, 1500);
+        if (!manual) highlight(targets[i]);
+        schedule(demonstrate, 2000);
       }, Math.max(4200, copy().length * tr(170, 65)));
     }
     function explain(text) {
       copy = text;
       paint();
-      schedule(() => step(i + 1), Math.max(5200, Math.min(16000, copy().length * tr(190, 70))));
+      schedule(() => step(i + 1), Math.max(3400, Math.min(12500, copy().length * tr(150, 57))));
     }
     function settings(round, done) {
       const actions = round ? [] : [...(d.pre || [])];
@@ -301,7 +306,7 @@
       function apply() {
         if (!actions.length) return done();
         setCtl(...actions.shift());
-        schedule(apply, 950);
+        schedule(apply, 1500);
       }
       apply();
     }
@@ -341,8 +346,6 @@
     }
     function demonstrate() {
       if (i === 0) {
-        const select = inquiry('.inq-sel');
-        if (select) { select.value = s.inq.qi; select.dispatchEvent(new Event('change')); }
         highlight(() => inquiry('.q'));
         explain(() => L(q().text));
       } else if (i === 1) {
@@ -380,8 +383,8 @@
         }
       }
     };
-    prev.onclick = () => step(i - 1);
-    next.onclick = () => step(i + 1);
+    prev.onclick = () => step(i - 1, true);
+    next.onclick = () => step(i + 1, true);
     $('#tour-s').onclick = () => end();
     play.onclick = () => {
       paused = !paused;
@@ -391,10 +394,10 @@
       } else schedule(pending, remaining);
       paint();
     };
-    function changed(event) {
-      if (event.target.matches('.inq-sel') && q().id !== question) end();
+    function changed() {
+      if (q().id !== question) end();
     }
-    document.addEventListener('change', changed);
+    document.addEventListener('click', changed);
     step(0);
   };
 
@@ -486,14 +489,11 @@
         card.appendChild(b);
       }
     });
-    // Lab rendering replaces controls on language changes. Rebind to the new DOM.
-    if (activeTour?.id === lab.id) activeTour.redraw();
     if (s.inqObj && DEMO[lab.id]) {
-      const first = setTimeout(() => {
-        if (MFA.current === lab && !MFA.ls.get('mfa.tour.' + lab.id) && !MFA.ls.get('mfa.tour.off')) (MFA.guide || MFA.tour)(lab.id);
-      }, 600);
+      queueMicrotask(() => {
+        if (MFA.current === lab && !MFA.ls.get('mfa.tour.' + lab.id) && !MFA.ls.get('mfa.tour.off')) MFA.tour(lab.id);
+      });
       MFA.onCleanup(() => {
-        clearTimeout(first);
         if (activeTour?.id === lab.id) queueMicrotask(() => {
           if (MFA.current !== lab && activeTour?.id === lab.id) activeTour.end();
         });

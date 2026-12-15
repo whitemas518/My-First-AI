@@ -70,8 +70,8 @@
 
   // ---------- recorded bridge results ----------
   const KEY = 'mfa.bridge.v1';
-  const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
-  const save = (id, res) => { const all = store(); all[id] = res; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { } };
+  const store = () => { try { return JSON.parse(MFA.ls.get(KEY) || '{}'); } catch (e) { return {}; } };
+  const save = (id, res) => { const all = store(); all[id] = res; try { MFA.ls.set(KEY, JSON.stringify(all)); } catch (e) { } };
   MFA.bridgeResults = store;
 
   // ---------- small drawing helpers ----------
@@ -109,18 +109,18 @@
   const BRIDGES = {
     fruit: {
       to: 'umbrella', also: 'mlp',
-      q: ['如果「好吃的香蕉」在中間——不能太生、也不能太熟——這個模型還分得出來嗎？', 'What if tasty bananas sit in the middle — not too green, not too ripe? Can this model still separate them?'],
+      q: ['如果「適合出貨的香蕉」在中間——不能太生、也不能太熟——這個模型還分得出來嗎？', 'What if ship-ready bananas sit in the middle — not too green, not too ripe? Can this model still separate them?'],
       setup: ['同一個模型（softmax(Wx+b)），換成第 3 階段也會用到的香蕉資料：橫軸顏色（綠→黃→褐）、縱軸軟硬度。', 'The same model (softmax(Wx+b)) on the banana data that stage 3 also uses: x = colour (green→yellow→brown), y = softness.'],
       run(box) {
         const data = MFA.DATA.ripe(); const te = data.filter(d => d.test);
         const m = fitNet([2, 2], data, { epochs: 300, lr: 0.03 });
         const res = { lin: acc(m, te), base: majority(te), linTrain: acc(m, data.filter(d => !d.test)) };
-        box.innerHTML = `<div class="br-figs"><div><canvas></canvas></div></div>${stats([[tr('測試準確率', 'Test accuracy'), pct(res.lin)], [tr('全部猜「不好吃」', 'Always guess “not tasty”'), pct(res.base)], [tr('訓練準確率', 'Train accuracy'), pct(res.linTrain)]])}`;
+        box.innerHTML = `<div class="br-figs"><div><canvas></canvas></div></div>${stats([[tr('測試準確率', 'Test accuracy'), pct(res.lin)], [tr('全部猜「暫緩出貨」', 'Always guess “not ready”'), pct(res.base)], [tr('訓練準確率', 'Train accuracy'), pct(res.linTrain)]])}`;
         scatter($('canvas', box), data, m, { title: tr('邏輯斯迴歸（直線邊界）', 'Logistic regression (straight boundary)') });
         return res;
       },
-      why: r => tr(`這個模型的判斷規則是 w₁·x₁ + w₂·x₂ + b > 0，等於 0 的地方<b>一定是一條直線</b>。好吃的香蕉是被不好吃包圍的一座「島」，任何直線只能切掉一側，所以測試準確率 ${pct(r.lin)}，和「全部猜不好吃」的 ${pct(r.base)} 差不多。<b>這不是訓練不夠</b>：回合再多、學習率再調，直線還是直線。要突破，模型本身必須能畫出彎曲的邊界。`,
-        `This model decides by w₁·x₁ + w₂·x₂ + b > 0, so its boundary is <b>always a straight line</b>. Tasty bananas form an island surrounded by not-tasty ones; any line cuts off only one side, so test accuracy is ${pct(r.lin)} — about the same as always guessing “not tasty” (${pct(r.base)}). <b>More training will not fix it</b>: a line stays a line. The model itself has to be able to bend.`),
+      why: r => tr(`這個模型的判斷規則是 w₁·x₁ + w₂·x₂ + b > 0，等於 0 的地方<b>一定是一條直線</b>。適合出貨的香蕉是被暫緩出貨包圍的一座「島」，任何直線只能切掉一側，所以測試準確率 ${pct(r.lin)}，和「全部猜暫緩出貨」的 ${pct(r.base)} 差不多。<b>這不是訓練不夠</b>：回合再多、學習率再調，直線還是直線。要突破，模型本身必須能畫出彎曲的邊界。`,
+        `This model decides by w₁·x₁ + w₂·x₂ + b > 0, so its boundary is <b>always a straight line</b>. Ship-ready bananas form an island surrounded by unready ones; any line cuts off only one side, so test accuracy is ${pct(r.lin)} — about the same as always guessing “not ready” (${pct(r.base)}). <b>More training will not fix it</b>: a line stays a line. The model itself has to be able to bend.`),
       carry: r => tr(`第 1 階段，直線模型在香蕉資料上只有 <b>${pct(r.lin)}</b>（全猜多數類是 ${pct(r.base)}）。`, `In stage 1 the straight-line model reached only <b>${pct(r.lin)}</b> on the banana data (majority guess: ${pct(r.base)}).`),
       next: ['下一站：神經元是什麼？為什麼「疊起來」就能彎？', 'Next: what is a neuron, and why does stacking them let the boundary bend?']
     },
