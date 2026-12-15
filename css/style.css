@@ -486,8 +486,10 @@ input[type=range]{accent-color:var(--cta)}
 #intro{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:12px clamp(12px,3vw,40px) max(12px,env(safe-area-inset-bottom));border:0;color:var(--ink);background:var(--bg);overflow:auto}
 #intro[open]{display:grid;grid-template-rows:auto minmax(auto,1fr) auto auto;gap:12px}
 .intro-head,.intro-nav{display:grid;align-items:center;gap:10px}
-.intro-head{grid-template-columns:1fr auto}
-.intro-tag{color:var(--cta-d);font-weight:600;letter-spacing:.08em;font-size:.78rem;text-transform:uppercase;text-align:center;padding-left:72px}
+.intro-head{grid-template-columns:1fr minmax(0,auto) 1fr}
+.intro-play{justify-self:start;white-space:nowrap}
+.intro-head .intro-lang{justify-self:end}
+.intro-tag{color:var(--cta-d);font-weight:600;letter-spacing:.08em;font-size:.78rem;text-transform:uppercase;text-align:center}
 .intro-control{min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 .intro-control:disabled{opacity:.4;cursor:default}
 .intro-lang{min-width:62px}
@@ -511,7 +513,8 @@ input[type=range]{accent-color:var(--cta)}
 .intro-dots i{width:min(5vw,22px);height:3px;border-radius:2px;background:var(--line)}
 .intro-dots i.on{background:var(--cta)}
 @media(max-width:640px){
-  .intro-tag{text-align:left;padding:0;font-size:.7rem}
+  .intro-head{grid-template-columns:auto 1fr auto;gap:6px}
+  .intro-tag{font-size:.7rem;overflow-wrap:anywhere}
   .intro-control{font-size:.875rem;padding:6px 10px}
   .intro-nav{gap:6px}
   .intro-page{font-size:.8rem}

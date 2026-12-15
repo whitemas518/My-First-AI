@@ -14,7 +14,7 @@
    8  stage 4: next-token prediction = the same classification, vocabulary as classes
    9  preference feedback: rewards from stage 1 return
    10 tagline + Start
-   Each scene plays once per visit. Esc exits. Reduced motion shows each final frame.
+   Scenes advance continuously unless paused. Esc exits. Reduced motion shows each final frame.
    ============================================================ */
 (function () {
   const { tr, $ } = MFA;
@@ -94,6 +94,7 @@
     el.id = 'intro';
     el.innerHTML = `
       <div class="intro-head">
+        <button class="intro-control intro-play" type="button"></button>
         <div class="intro-tag"></div>
         <button class="intro-control intro-lang" type="button"></button>
       </div>
@@ -121,7 +122,10 @@
     const prev = $('.intro-prev', el), next = $('.intro-next', el), lang = $('.intro-lang', el);
     const last = SCENES.length - 1;
     const D = prepare();
+    const play = $('.intro-play', el);
     let W, H, raf, t0, sc = 0;
+    let pausedAt = reduce ? performance.now() : null;
+    let still = reduce; // Show static frames until playback is explicitly requested.
     const stopMany = trainManyLater(D, () => { if (sc === 5) select(sc); });
 
     function close() {
@@ -137,7 +141,18 @@
     el.oncancel = e => { e.preventDefault(); close(); };
     window.addEventListener('hashchange', close);
     $('.intro-go', el).onclick = () => { close(); if (opts.onStart) opts.onStart(); };
-    $('.intro-replay', el).onclick = () => { select(0); next.focus(); };
+    $('.intro-replay', el).onclick = () => { pausedAt = null; still = false; select(0); next.focus(); };
+    play.onclick = () => {
+      const now = performance.now();
+      if (pausedAt === null) {
+        pausedAt = now;
+      } else {
+        t0 += now - pausedAt;
+        pausedAt = null;
+        still = false;
+      }
+      refresh();
+    };
     prev.onclick = () => select(sc - 1);
     next.onclick = () => select(sc + 1);
     lang.onclick = () => { MFA.toggleLanguage(); refresh(); };
@@ -145,7 +160,8 @@
     function select(index) {
       if (index < 0 || index > last) return;
       sc = index;
-      t0 = null;
+      t0 = pausedAt ?? performance.now();
+      play.disabled = false;
       prev.disabled = sc === 0;
       next.disabled = sc === last;
       endBox.hidden = sc !== last;
@@ -158,6 +174,7 @@
     function refresh() {
       const [, zh, en, subZh, subEn, tagZh, tagEn] = SCENES[sc];
       el.setAttribute('aria-label', tr('開場動畫', 'Intro animation'));
+      play.textContent = pausedAt === null ? tr('暫停', 'Pause') : tr('繼續播放', 'Resume');
       lang.textContent = tr('EN', '繁中');
       prev.textContent = tr('← 上一頁', '← Previous');
       next.textContent = tr('下一頁 →', 'Next →');
@@ -432,9 +449,13 @@
         ctx.restore();
         return;
       }
-      if (t0 === null) t0 = now;
       const duration = SCENES[sc][0];
-      const lt = reduce ? duration : Math.min(duration, Math.max(0, now - t0) / 1000);
+      const elapsed = Math.max(0, (pausedAt ?? now) - t0) / 1000;
+      if (pausedAt === null && sc < last && elapsed >= duration) {
+        select(sc + 1);
+        return;
+      }
+      const lt = still ? duration : Math.min(duration, elapsed);
       const box = stage();
       ctx.save();
       if (sc >= 4) ctx.globalAlpha = ease(lt / 0.45);
@@ -450,7 +471,10 @@
       else if (sc === 9) scenePref(lt);
       else drawNet(netPos([2, 6, 6, 6, 1]), 1, lerp(0.25, 0.08, ease(lt / 0.8)), lt);
       ctx.restore();
-      if (lt < duration) raf = requestAnimationFrame(frame);
+      if (pausedAt === null) {
+        if (lt < duration) raf = requestAnimationFrame(frame);
+        else play.disabled = true;
+      }
     }
 
     const observer = new ResizeObserver(resize);
