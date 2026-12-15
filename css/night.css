@@ -503,3 +503,98 @@ body.stage-on .fab,body.stage-on #tutor{visibility:hidden}
   .intro-nav .intro-dots{grid-row:3}
   .intro-nav .intro-control{padding-inline:6px}
 }
+
+/* ===== Fruit factory V2 ===== */
+.ff-setup{display:grid;gap:12px;margin-bottom:12px}
+.ff-row{background:var(--card3);border:1px solid var(--hair);border-radius:14px;padding:12px 14px}
+.ff-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ff-h b{font-weight:600}
+.ff-tag{font-size:.85rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.ff-dice{margin-left:auto;background:transparent;border:1px solid var(--hair);border-radius:9px;padding:3px 9px;cursor:pointer;font-size:1rem}
+.ff-dice:hover{border-color:var(--accent)}
+.ff-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.ff-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);background:#14161c;color:var(--ink);cursor:pointer;font-size:.9rem}
+.ff-chip small{color:#A8A29E}
+.ff-chip.on{border-color:var(--accent);background:rgba(94,234,212,.12)}
+.ff-chip i{font-style:normal;font-weight:700;color:#04201C;background:var(--accent);border-radius:6px;padding:0 6px;font-size:.78rem}
+.ff-chip .ff-ck{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;border:1px solid #57534E;font-size:.7rem;color:#04201C}
+.ff-chip.on .ff-ck{background:var(--accent);border-color:var(--accent)}
+.ff-count{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.game .ff-count input{width:88px;display:inline-block;margin:0}
+.ff-count .btn.on{border-color:var(--accent);color:var(--accent)}
+.ff-split summary{font-size:.88rem;margin-top:6px}
+.ff-split-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.ff-notice{color:var(--accent);margin-top:6px}
+.ff-row-btns{align-items:center}
+.ff-bar{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.ff-bar .btns{align-items:center}
+.ff-phase{display:block;padding:8px 12px;border-radius:10px;background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.25);font-size:.92rem;position:relative;overflow:hidden}
+.ff-phase b{color:var(--accent)}
+.ff-prog{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p)*100%);background:var(--accent);transition:width .1s}
+.ff-speed{display:inline-flex;gap:4px}
+.ff-speed .btn.on{border-color:var(--accent);color:var(--accent)}
+.ff-auto{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;font-size:.85rem!important}
+.game .ff-auto input{width:auto;display:inline;margin:0}
+.ff-main{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+.ff-scene{position:relative;min-height:440px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2a33,#0e1116 70%);border:1px solid var(--hair);display:grid;grid-template-columns:22% 16% 1fr;gap:10px;padding:14px;perspective:900px}
+.ff-floor{position:absolute;left:-10%;right:-10%;bottom:-30%;height:80%;background-image:linear-gradient(rgba(94,234,212,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.08) 1px,transparent 1px);background-size:36px 36px;transform:rotateX(62deg);transform-origin:50% 100%;pointer-events:none}
+.ff-hopper,.ff-gate,.ff-zone{position:relative;z-index:1;border-radius:12px;background:rgba(20,24,30,.78);border:1px solid #2b313b;padding:8px;box-shadow:0 14px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+.ff-lab,.ff-zl{font-size:.78rem;color:#A8A29E;letter-spacing:.04em;margin-bottom:6px}
+.ff-pile{display:flex;flex-wrap:wrap;gap:2px;font-size:20px;line-height:1.1;min-height:200px;align-content:flex-start}
+.ff-pile span{transform:rotate(calc(var(--r,0)*1deg))}
+.ff-pile span:nth-child(3n){--r:18}.ff-pile span:nth-child(3n+1){--r:-14}
+.ff-pile em{font-style:normal;font-size:.75rem;color:#A8A29E;align-self:center}
+.ff-note{font-size:.75rem;color:var(--accent);margin-top:6px}
+.ff-gate{display:flex;flex-direction:column;align-items:center}
+.ff-lamps{display:grid;gap:5px;width:100%}
+.ff-lamps span{font-size:.72rem;padding:4px 6px;border-radius:7px;border:1px solid #2b313b;color:#A8A29E;transition:all .15s}
+.ff-lamps span.lit{background:rgba(94,234,212,.18);border-color:var(--accent);color:var(--ink);box-shadow:0 0 12px rgba(94,234,212,.4)}
+.ff-slot{margin-top:auto;width:46px;height:30px;border-radius:8px;border:1px dashed rgba(94,234,212,.5)}
+.ff-zones{display:grid;gap:8px;align-content:start}
+.ff-zone{border-top:3px solid var(--zc);padding:6px;display:flex;flex-direction:column;gap:5px}
+.ff-zl{margin:0;color:var(--ink);font-size:.8rem}
+.ff-tray{min-height:96px;border-radius:8px;background:rgba(255,255,255,.03);border:1px dashed #333a45}
+.ff-basket{min-height:84px;border-radius:8px 8px 14px 14px;background:linear-gradient(180deg,#3b2f22,#2a2119);border:1px solid #5b4630;display:flex;align-items:flex-end;justify-content:space-between;padding:3px 6px;font-size:.8rem}
+.ff-basket b{color:#fde68a}
+.ff-sp{position:absolute;z-index:3;width:18px;height:18px;padding:0;border:none;background:transparent;font-size:15px;line-height:18px;cursor:pointer;border-radius:50%}
+.ff-sp.fly{font-size:20px}
+.ff-sp.sel{outline:2px solid #fff}
+.ff-sp.ok::after{content:'';position:absolute;right:-2px;bottom:-1px;width:6px;height:6px;border-radius:50%;background:#22c55e}
+.ff-sp.bad{box-shadow:0 0 0 2px #ef4444;background:rgba(239,68,68,.25)}
+.ff-side{background:var(--card3);border:1px solid var(--hair);border-radius:14px;padding:12px;font-size:.9rem}
+.ff-clues{display:grid;gap:6px;margin:8px 0}
+.ff-clue{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center;padding:6px 8px;border-radius:8px;border:1px solid #2b313b;opacity:.55}
+.ff-clue.lit{opacity:1;border-color:rgba(94,234,212,.4)}
+.ff-clue meter{grid-column:1/-1;width:100%;height:6px}
+.ff-clue .sw{display:inline-block;width:14px;height:14px;border-radius:4px}
+.ff-probs{display:grid;gap:3px;margin:6px 0}
+.ff-probs div{display:grid;grid-template-columns:20px 1fr 42px;align-items:center;gap:6px;font-size:.8rem}
+.ff-probs i{display:block;height:8px;border-radius:4px;min-width:2px}
+.ff-probs em{font-style:normal;text-align:right;color:#A8A29E}
+.ff-probs .top em{color:var(--ink);font-weight:600}
+.ff-res{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ff-big{display:flex;flex-direction:column}
+.ff-big b{font-size:1.5rem;font-weight:500;color:var(--ink)}
+.ff-big span{font-size:.8rem;color:#A8A29E}
+.ff-big.pass b{color:#4ade80}.ff-big.fail b{color:#fca5a5}
+.ff-res2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;margin:6px 0}
+.ff-bin{padding:4px 0;border-bottom:1px solid var(--hair)}
+.ff-bin .mix{color:#fca5a5}
+.ff-3d{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;margin-top:10px}
+#ff-space{width:100%;background:radial-gradient(#13212a,#0b0f14);border-radius:12px;border:1px solid var(--hair);touch-action:none}
+#ff-space .axis{fill:#cbd5e1;font-size:10px}
+@media(max-width:900px){.ff-main,.ff-3d,.ff-res2{grid-template-columns:1fr}.ff-scene{grid-template-columns:1fr 1fr;}.ff-zones{grid-column:1/-1}.ff-res{grid-template-columns:repeat(2,1fr)}.ff-split-g{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== Driving school V2 ===== */
+.dv-head{display:flex;gap:8px;align-items:center;margin-bottom:8px;min-height:38px}
+.dv-head .ff-phase{flex:1}
+.dv-explore{font-size:.82rem;color:#fcd34d;white-space:nowrap}
+.dv-info{display:grid;gap:4px;margin-bottom:10px;font-size:.92rem}
+.dv-info b{color:var(--accent)}
+.dv-tl{margin:10px 0}
+.dv-chips{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0;max-height:120px;overflow:auto}
+.dv-c{min-width:26px;height:22px;padding:0 5px;border-radius:6px;border:1px solid #2b313b;background:#14161c;color:#A8A29E;font-size:.72rem;cursor:pointer}
+.dv-c.goal{background:rgba(34,197,94,.18);border-color:#22c55e;color:#bbf7d0}
+.dv-c.trap{background:rgba(239,68,68,.16);border-color:#ef4444;color:#fecaca}
+.dv-c.t{margin:2px}
+.dv-map{align-items:center;margin-top:6px}
