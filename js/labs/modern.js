@@ -76,8 +76,19 @@
       el.innerHTML = out.join('') + `<div class="small">… ${tr('共', 'total')} ${Math.max(0, T.length - n)} ${tr('組「題目 → 答案」，全部從文字自動產生，不需要人工標註。', '“question → answer” pairs, generated automatically from the text — no human labelling.')}</div>`;
     }
     function step() { const s = S(); const m = ensureModel(s); const d = LM.dist(m, context(s), s.p.temp); if (!d.items.length) return; s.gen.push(LM.sample(d.items, rng)); }
+    let genAnim = null;
     function generate() {
-      const s = S(); s.gen = []; for (let i = 0; i < s.p.len; i++) step();
+      const s = S(); if (genAnim) return; s.gen = []; let i = 0; const N = s.p.len;
+      // one token per frame so the learner can watch the text grow (the training stage paces this)
+      const tick = () => {
+        step(); i++; showDist(); MFA.busy('#nt-gen', i / N);
+        if (i < N && MFA.current === MFA.labs[ID]) { genAnim = requestAnimationFrame(tick); return; }
+        genAnim = null; MFA.busy('#nt-gen', null); done();
+      };
+      genAnim = requestAnimationFrame(tick);
+    }
+    function done() {
+      const s = S();
       const cr = LM.copyRate(LM.tokenize(s.prompt, s.lang).concat(s.gen), s.tokens, s.lang);
       s.runs.push({ id: s.runs.length + 1, params: { n: s.p.n, temp: s.p.temp, corpus: s.tokens.length }, metrics: { copy: cr, text: LM.join(s.gen, s.lang).slice(0, 40) } });
       s.flow.mark('train'); history(); s.inqObj.update(); showDist(); hints();

@@ -230,6 +230,7 @@
     const btn = $('.q4-ops .btn.go') || $('main .btns .btn.go'); if (!btn) return;
     btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); await wait(500); btn.click();
     for (let t = 0; t < 900; t++) { await wait(100); if ((MFA.store[id].runs || []).length > before) break; if (MFA.current !== MFA.labs[id]) throw new Error('left'); }
+    while (MFA.trainStage && MFA.trainStage.open) { await wait(200); if (MFA.current !== MFA.labs[id]) throw new Error('left'); }
     await wait(500);
   }
   const setCtl = async (k, i, v) => { await wait(300); (MFA._demoHelpers || {}).setCtl(k, i, v); };
