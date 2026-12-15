@@ -78,7 +78,7 @@
     const n = Math.max(2, ...series.map(s => s.data.length));
     const X = i => pad.l + (w - pad.l - pad.r) * i / (n - 1), Y = v => pad.t + (h - pad.t - pad.b) * (1 - (v - yMin) / (yMax - yMin));
     ctx.strokeStyle = '#E7E5E4'; ctx.fillStyle = '#78716C'; ctx.font = '11px sans-serif'; ctx.lineWidth = 1;
-    for (let k = 0; k <= 4; k++) { const v = yMin + (yMax - yMin) * k / 4; const y = Y(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); ctx.fillText(Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2), 2, y + 4); }
+    for (let k = 0; k <= 4; k++) { const v = yMin + (yMax - yMin) * k / 4; const y = Y(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); ctx.fillText(Math.abs(v) >= 1e5 ? v.toExponential(1).replace('e+', 'e') : Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2), 2, y + 4); }
     ctx.fillText(opt.xLabel || '', pad.l + (w - pad.l - pad.r) / 2 - ctx.measureText(opt.xLabel || '').width / 2, h - 6);
     ctx.fillText('0', pad.l, h - 6); ctx.fillText(String(n - 1), X(n - 1) - 14, h - 6);
     series.forEach(s => {

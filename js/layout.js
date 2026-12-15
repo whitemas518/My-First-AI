@@ -43,8 +43,36 @@
       const c = $('[data-close]', box); if (c) c.onclick = () => { this.review = null; this.rerender(); };
     }
     rerender() { const box = $(`#inq-${this.labId}`); if (!box) return; box.outerHTML = this.html(); this.bind(MFA.$('main')); }
+    // the runs this question compares: one per option, or the latest two values of the variable
+    compared() {
+      const q = this.q, runs = (this.getRuns() || []).filter(q.filter || (() => true));
+      if (q.kind === 'cat') {
+        const latest = {}; runs.forEach(r => { latest[String(r.params[q.var])] = r; });
+        return q.options.filter(o => latest[String(o.v)]).map(o => ({ r: latest[String(o.v)], label: L(o.label) }));
+      }
+      let a = null, b = null;
+      for (let i = runs.length - 1; i >= 0 && !b; i--) { if (!a) { a = runs[i]; continue; } if (runs[i].params[q.var] !== a.params[q.var]) b = runs[i]; }
+      if (!a || !b) return [];
+      const fv = q.fmtVar || (v => v);
+      return [b, a].sort((x, y) => +x.params[q.var] - +y.params[q.var]).map(r => ({ r, label: `${L(q.varName)} = ${fv(r.params[q.var])}` }));
+    }
+    // both runs' curves drawn on one chart, in the Chart panel
+    overlay() {
+      const cell = $('.q4-chart .q4-b'); if (!cell) return;
+      let el = $('#q4-overlay', cell);
+      const pairs = this.compared().filter(x => x.r.curve && x.r.curve.length > 1);
+      if (pairs.length < 2) { if (el) el.remove(); return; }
+      const COLORS = ['#A8A29E', '#0F766E', '#C2410C', '#7C3AED'];
+      const name = pairs[pairs.length - 1].r.curveName || 'Loss';
+      if (!el) { el = document.createElement('div'); el.id = 'q4-overlay'; el.className = 'q4-overlay'; cell.appendChild(el); }
+      el.innerHTML = `<div class="ov-h"><b>${tr('疊圖比較', 'Overlay')}</b><span>${esc(L(name))}</span></div>
+        <canvas class="ov-cv"></canvas>
+        <div class="small">${tr('兩次設定的訓練曲線疊在同一張圖上，只差在「', 'Both runs on one chart; the only difference is “')}${esc(L(this.q.varName))}${tr('」。', '”.')}</div>`;
+      MFA.lineChart($('.ov-cv', el), pairs.map((x, i) => ({ data: x.r.curve, color: COLORS[i % 4], label: x.label })), { xLabel: tr('訓練進度', 'progress'), yMin: 0 });
+    }
     update() {
       super.update();
+      try { this.overlay(); } catch (e) { console.error(e); }
       const box = $(`#inq-${this.labId}`); if (!box) return;
       const nx = $('.qnext', box); if (!nx) return;
       const ok = $('.verdict.ok, .verdict.no', box);
@@ -110,7 +138,7 @@
     const cData = cell('data', `${MFA.icon('grid', 15)}${tr('數據', 'Numbers')}`);
     const cExp = cell('explain', `${MFA.icon('compass', 15)}${tr('說明', 'Explain')}`);
     const cOps = cell('ops', `${MFA.icon('sliders', 15)}${tr('操作', 'Controls')}`,
-      code ? `<label class="code-sw"><input type="checkbox" id="code-sw" ${showCode ? 'checked' : ''}><span></span>${tr('顯示程式碼', 'Show code')}</label>` : '');
+      code ? `<label class="code-sw"><input type="checkbox" id="code-sw" ${showCode ? 'checked' : ''}><b>&lt;/&gt;</b>${tr('顯示程式碼', 'Show code')}<span></span></label>` : '');
     $('.q4-b', cChart).appendChild(primary);
     // data panel: tabs
     const panes = [...visual, ...hist];
@@ -165,6 +193,7 @@
   }
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(stick, 200); });
   MFA.q4stick = stick;
+  window.addEventListener('resize', () => { const s = MFA.current && MFA.store[MFA.current.id]; if (s && s.inqObj && s.inqObj.overlay) setTimeout(() => s.inqObj.overlay(), 220); });
 
   /* ---------- one guide: explain each step and do it, learner presses 下一步 ---------- */
   const wait = ms => new Promise(r => setTimeout(r, ms));

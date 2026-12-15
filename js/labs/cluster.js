@@ -50,7 +50,7 @@
   }
   function finish(s) {
     const inertia = ML.inertia(s.X, s.A, s.C);
-    s.runs.push({ id: s.runs.length + 1, params: { ...s.p }, metrics: { inertia, purity: ML.purity(s.A, s.data.map(d => d.g)), iters: s.iter } });
+    s.runs.push({ id: s.runs.length + 1, params: { ...s.p }, metrics: { inertia, purity: ML.purity(s.A, s.data.map(d => d.g)), iters: s.iter }, curve: s.inHist.slice(), curveName: ['群內誤差 inertia', 'inertia'] });
     s.flow.mark('train'); history(); s.inqObj.update(); hints();
   }
 
