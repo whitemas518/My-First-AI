@@ -76,6 +76,7 @@
       if (!key) { T.msgs.push({ role: 'assistant', content: T.offline(q) }); T.repaint(); return; }
       T.msgs.push({ role: 'assistant', content: tr('思考中…', 'Thinking…') }); T.repaint();
       const system = `You are the teaching assistant of "My First AI", an interactive platform where complete beginners (mainly university students without a CS background) learn AI by training small models themselves in the browser. Reply in ${MFA.lang === 'en' ? 'English' : 'Traditional Chinese (繁體中文, Taiwan usage)'}. Keep answers short (under 150 words), friendly and concrete. Guide rather than lecture: point the learner to one setting to change while keeping the others fixed (controlled variables), and explain what they observed in terms of data, model, learning and inference. Never claim the platform's educational effectiveness has been proven. Current state: ${T.labContext()}`;
+      const owner = MFA.owner;
       const history = T.msgs.slice(0, -1).filter(m => m.content).slice(-10).map(m => ({ role: m.role, content: m.content }));
       const body = { model: 'claude-opus-5-5', max_tokens: 2000, system, messages: history, output_config: { effort: 'low' } };
       const call = async (withFallback) => fetch('https://api.anthropic.com/v1/messages', {
@@ -92,6 +93,7 @@
         else if (data.stop_reason === 'refusal') text = tr('這個問題我無法回答，換個方式問問看？', 'I can’t help with that one — try asking another way?');
         else text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim() || '…';
       } catch (e) { text = `${tr('連線失敗', 'Connection failed')}: ${e.message}\n\n${T.offline(q)}`; }
+      if (owner !== MFA.owner) return;
       T.msgs[T.msgs.length - 1] = { role: 'assistant', content: text }; T.repaint();
     }
   };

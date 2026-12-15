@@ -30,34 +30,93 @@
     }
     if (ok) device.set('mfa.profiles', JSON.stringify(ids));
   }
-  MFA.profile = profiles().includes(device.get('mfa.active')) ? device.get('mfa.active') : 'P01';
-  const scoped = storage => {
-    const key = k => MFA.profile === 'P01' || k === 'mfa.lang' ? k : MFA.profile + '.' + k;
-    return { get: k => storage.get(key(k)), set: (k, v) => storage.set(key(k), v), del: k => storage.del(key(k)) };
-  };
-  MFA.ls = scoped(device);
-  MFA.ss = scoped(store('sessionStorage'));
+  const current = () => profiles().includes(device.get('mfa.active')) ? device.get('mfa.active') : profiles()[0];
+  const display = id => [id, device.get(id + '.mfa.name')].filter(Boolean).join('・');
+  // Pin writes to this participant and lifetime, including delayed callbacks.
+  function bindProfile(id) {
+    MFA.profile = id;
+    const owner = MFA.owner = {};
+    const scoped = storage => {
+      const key = k => id === 'P01' || k === 'mfa.lang' ? k : id + '.' + k;
+      const live = () => owner === MFA.owner && profiles().includes(id);
+      return {get:k=>storage.get(key(k)), set:(k,v)=>live() && storage.set(key(k),v), del:k=>live() && storage.del(key(k))};
+    };
+    MFA.ls = scoped(device);
+    MFA.ss = scoped(store('sessionStorage'));
+  }
+  bindProfile(current());
+  function erase(id) {
+    // Old questionnaires were copied to per-person storage on migration.
+    if (device.get('mfa.tests')) {
+      const legacy = JSON.parse(device.get('mfa.tests'));
+      const owned = JSON.parse(MFA.ls.get('mfa.results') || '[]');
+      device.set('mfa.tests', JSON.stringify(legacy.filter(r=>!owned.some(x=>x.code===r.code && x.time===r.time))));
+    }
+    for (const kind of ['localStorage','sessionStorage']) {
+      const storage = G[kind];
+      for (const k of Object.keys(storage)) {
+        if (k.startsWith(id+'.mfa.') || (id==='P01' && /^mfa\.(progress|results|game\..+|state\.v1|bridge\.v1|key|intro\.seen|last|tour\..+|nudge\.off|code\.show)$/.test(k))) storage.removeItem(k);
+      }
+    }
+  }
   function profileMenu() {
-    const menu = document.querySelector('#profile');
-    menu.setAttribute('aria-label', MFA.tr('本機匿名體驗者', 'Local anonymous participant'));
-    menu.replaceChildren(...profiles().map(id => new Option(id, id)), new Option(MFA.tr('＋ 新增體驗者','＋ New participant'), '+'));
-    menu.value = MFA.profile;
+    const menu = document.querySelector('#profile'), old = MFA.profile;
+    menu.setAttribute('aria-label', tr('本機匿名體驗者', 'Local anonymous participant'));
+    menu.title = display(old);
+    menu.replaceChildren(...profiles().map(id => new Option(display(id), id)),
+      new Option(tr('＋ 新增體驗者','＋ New participant'), '+'),
+      new Option(tr('修改目前名稱','Rename current participant'), 'rename'),
+      new Option(tr('刪除目前體驗者與資料','Delete current participant and data'), 'delete'));
+    menu.value = old;
     menu.onchange = () => {
       let id = menu.value;
-      if (id === '+') {
-        const ids = profiles();
-        id = 'P' + String(ids.length + 1).padStart(2, '0');
-        device.set('mfa.profiles', JSON.stringify([...ids, id]));
+      menu.value = old;
+      if (!profiles().includes(old)) return switchTo(current());
+      if (id === 'rename') {
+        const name = prompt(tr('修改目前名稱','Rename current participant'),device.get(old+'.mfa.name') || '');
+        if (name === null || !profiles().includes(old)) return;
+        device.set(old+'.mfa.name',name.trim());
+        return profileMenu();
       }
-      MFA.persist();
-      device.set('mfa.active', id);
-      if (device.get('mfa.active') !== id || !profiles().includes(id)) {
-        menu.value = MFA.profile;
-        return MFA.toast(MFA.tr('無法保存，請開啟本機儲存。','Enable local storage to switch participants.'));
-      }
-      location.reload();
+      const remove = id === 'delete';
+      if (remove && !confirm(tr(`要刪除「${display(old)}」及全部體驗紀錄嗎？遊戲進度、實驗室紀錄與前後測資料都會清除。`,`Delete ${display(old)} and all their game progress, lab records and pre/post tests?`))) return;
+      const ids = profiles();
+      const next = Math.max(+device.get('mfa.serial') || 0,...ids.map(x=>+x.slice(1))) + 1;
+      if (remove) { ids.splice(ids.indexOf(old),1); id = ids[0]; }
+      if (id === '+' || !id) {
+        id = 'P' + String(next).padStart(2,'0');
+        device.set('mfa.serial',String(next));
+        ids.push(id);
+      } else if (remove) device.set('mfa.serial',String(next-1));
+      if (!remove) MFA.persist();
+      device.set('mfa.profiles', JSON.stringify(ids));
+      device.set('mfa.active',id);
+      if (device.get('mfa.active')!==id || !profiles().includes(id) || (remove && profiles().includes(old)))
+        return MFA.toast(tr('無法保存，請檢查本機儲存。','Check local storage.'));
+      switchTo(id,remove);
     };
   }
+  function switchTo(id, remove=false) {
+    MFA.current = null;
+    MFA.endTour?.();
+    if (MFA.$('#stage')) MFA.closeStage();
+    MFA.cleanup();
+    if (remove) erase(MFA.profile);
+    bindProfile(id);
+    MFA.store = {};
+    MFA.progress = JSON.parse(MFA.ls.get(PKEY) || '{}');
+    MFA.progress._start ||= Date.now();
+    MFA.reloadSaved();
+    MFA.Tutor.msgs = [];
+    MFA.$('#nudge')?.remove();
+    MFA.$('#tutor')?.classList.remove('open');
+    MFA.Tutor.repaint();
+    MFA.render();
+  }
+  G.addEventListener('storage', e => {
+    if (e.key==='mfa.profiles' && !profiles().includes(MFA.profile)) switchTo(current());
+    else if (e.key==='mfa.profiles' || e.key?.endsWith('.mfa.name')) profileMenu();
+  });
   MFA.lang = MFA.ls.get('mfa.lang') || ((navigator.language || '').startsWith('zh') ? 'zh' : 'zh');
   MFA.tr = (zh, en) => (MFA.lang === 'en' ? en : zh);
   MFA.L = a => (Array.isArray(a) ? (a.length > 1 ? MFA.tr(a[0], a[1]) : a[0]) : a);
@@ -392,8 +451,11 @@
   // ---------- router ----------
   MFA.pages = {};
   MFA.current = null;
-  MFA.render = function () {
+  MFA.cleanup = function () {
     MFA.cleanups.forEach(f => { try { f(); } catch (e) { console.error(e); } }); MFA.cleanups = [];
+  };
+  MFA.render = function () {
+    MFA.cleanup();
     const route = (location.hash.replace(/^#\/?/, '') || 'home').split('?')[0];
     const main = MFA.$('main');
     const lab = MFA.labs[route];
@@ -445,6 +507,7 @@
   };
 
   MFA.init = function () {
+    history.replaceState(null, '', '#home');
     MFA.$('#langBtn').onclick = MFA.toggleLanguage;
     MFA.$('#menuBtn').onclick = () => MFA.$('#drawer').classList.add('open');
     MFA.$('#drawer .shade').onclick = () => MFA.$('#drawer').classList.remove('open');
@@ -453,5 +516,6 @@
     MFA.saveProgress();
     MFA.render();
     if (MFA.Tutor) MFA.Tutor.init();
+    MFA.intro();
   };
 })(window);

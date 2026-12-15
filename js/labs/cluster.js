@@ -28,6 +28,11 @@
     }
     resetModel(s);
   }
+  MFA.shoppers = seed => {
+    const s = {p:{seed,n:200,spread:1,fx:'dining',fy:'shopping'}};
+    makeData(s);
+    return s.data.map(({v})=>[Math.round(v.dining),Math.round(v.shopping),Math.round(v.visits)]);
+  };
   function space(s) { // matrix the algorithm actually sees
     const raw = s.data.map(d => [d.v[s.p.fx], d.v[s.p.fy]]);
     if (s.p.std === 'off') { s.mu = [0, 0]; s.sd = [1, 1]; return raw; }

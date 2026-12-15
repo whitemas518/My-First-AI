@@ -15,8 +15,9 @@
     main.innerHTML = `
       <section class="hero">
         <div class="small" style="font-weight:800;color:var(--terra-d)">${tr('原力覺醒 · 2026 電機資訊學院專題暨創意構想競賽', '原力覺醒 · 2026 EECS Creative Concept Competition')}</div>
-        <h1 class="big">${tr('AI 怎麼學會判斷？', 'How does AI learn?')}</h1>
-        <p class="sub">${tr('換一個條件，看 AI 的答案怎麼變。', 'Change one thing. See how AI responds.')}</p>
+        <h1 class="big">Learning AI by Training AI.</h1>
+        <p class="sub">${tr('透過訓練 AI，認識 AI。', 'Understand AI by training it yourself.')}</p>
+        <b>My First AI｜${tr('從 AI 使用者到 AI 理解者','From AI user to AI understander')}</b>
         <p>${tr('30 秒看懂玩法：選一個任務，親手訓練，再用新資料檢驗。模型就在瀏覽器裡運算，不需要寫程式。', 'In 30 seconds: choose a mission, train a model and try it on fresh data. Real models run in your browser. No coding needed.')}</p>
         ${MFA.gameMenu()}
         <h2>${tr('15 分鐘以上 · 深入四階段、十個實驗室', '15+ min · Explore 4 stages and 10 labs')}</h2>

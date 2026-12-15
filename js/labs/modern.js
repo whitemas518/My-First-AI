@@ -131,6 +131,7 @@
       id: ID, stage: 4, icon: '✍️', title: ['下一個字預測（自監督式學習）', 'Next-token prediction (self-supervised)'], short: ['文字預測', 'Next token'],
       intro: ['ChatGPT 的核心任務其實很簡單：<b>猜下一個字</b>。這裡用你提供的文字，真的訓練一個小型語言模型，看看「訓練」和「生成」是怎麼回事。', 'At its core, ChatGPT does something simple: <b>predict the next token</b>. Here you really train a tiny language model on text you provide and see what “training” and “generation” mean.'],
       render(main) {
+        MFA.onCleanup(() => { cancelAnimationFrame(genAnim); genAnim = null; });
         const s = S(); s.flow = new MFA.Flow(ID); s.cp = s.cp || new MFA.CodePanel(ID); ensureModel(s);
         const qs = [
           { id: 'n', text: ['上下文長度 n 變大時，生成內容「照抄原文」的比例會？', 'As context length n grows, what happens to the share copied verbatim?'], var: 'n', varName: ['上下文長度 n', 'context length n'], metric: 'copy', metricName: ['照抄比例', 'copied share'], fmtMetric: pct, tol: 0.05,

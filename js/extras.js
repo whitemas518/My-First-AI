@@ -20,7 +20,9 @@
 
   // ---------- saved progress (localStorage) ----------
   const SKEY = 'mfa.state.v1';
-  let saved = {}; try { saved = JSON.parse(MFA.ls.get(SKEY) || '{}') || {}; } catch (e) { saved = {}; }
+  let saved;
+  MFA.reloadSaved = () => { try { saved = JSON.parse(MFA.ls.get(SKEY) || '{}') || {}; } catch (e) { saved = {}; } };
+  MFA.reloadSaved();
   MFA.restore = function (id, s, extra = []) {
     const v = saved[id]; if (!v) return;
     try {
@@ -193,6 +195,7 @@
 
   const tutorialTitle = () => tr('互動式操作導覽', 'Interactive Tutorial');
   let activeTour = null;
+  MFA.endTour = () => activeTour?.end();
 
   MFA.refreshTour = id => { if (activeTour?.id === id) activeTour.redraw(); };
   MFA.tour = function (id) {

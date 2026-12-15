@@ -415,3 +415,91 @@ body.stage-on .fab,body.stage-on #tutor{visibility:hidden}
 @media(max-width:920px){.game-list{grid-template-columns:repeat(2,minmax(0,1fr))}.drive-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.game-tile{padding:13px;gap:7px}.game-list{gap:9px}.game-tile strong{font-size:1.7rem}.game-tile b{font-size:1rem}.game-tile small{font-size:.8rem}.g-fields{gap:6px}.game .card{padding:13px}.g-result{padding:10px}.brand span:last-child{display:none}#profile{width:76px}.intro-nav{row-gap:4px}}
 @media(max-height:600px){.intro-home{grid-column:2;grid-row:1;margin-top:40px}.intro-nav .intro-page{grid-row:1;grid-column:2;align-self:start}.intro-nav .intro-next{grid-column:3;grid-row:1}.intro-nav .intro-dots{grid-row:2}}
+
+/* Challenge workbenches */
+#profile{width:clamp(110px,18vw,200px);min-width:0;text-overflow:ellipsis}
+.hero .big,.hero b,.game{overflow-wrap:anywhere}
+.game>.btns{margin:0;align-items:center}
+.game h1{order:-1;font-size:clamp(1.15rem,3vw,1.65rem);margin:0 auto 0 0}
+.game .card{margin:10px 0;padding:clamp(12px,2vw,22px)}
+.game summary{cursor:pointer;color:var(--accent);font-weight:600}
+.game details{margin:14px 0;line-height:1.7}
+.game .btn{padding:9px 13px;font-size:.92rem}
+.game button:disabled{cursor:default}
+.game .road-game button{opacity:1}
+.game [hidden]{display:none!important}
+.game meter{accent-color:#5eead4;max-width:100%}
+.objective,.shop-controls,.bins,.storefront,.prob,.feature{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.objective{margin-bottom:12px;border-bottom:1px solid var(--hair);padding-bottom:10px}
+.objective b,#episode,#market-state,#g-q{color:var(--accent);font-variant-numeric:tabular-nums}
+#race-result,#g-q,#client,#market-state{font-size:.88rem;min-height:1.6em;margin:6px 0}
+.game .g-fields.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.game select{min-width:0;padding:7px 5px}
+.game .g-fields label{min-width:0;margin:0}
+.factory,.studio{display:grid;gap:16px;grid-template-columns:1.2fr 1fr;align-items:center}
+#space,#floor,.robot-room{background:radial-gradient(ellipse at 50% 45%,#18314a,#0b111d);border:1px solid var(--hair);border-radius:18px}
+#space{display:block;width:100%;touch-action:none;cursor:grab;user-select:none;margin-top:8px}
+#space text{text-anchor:middle;dominant-baseline:central}
+#space .axis{font:600 11px system-ui;fill:#cffafe;paint-order:stroke;stroke:#0b111d;stroke-width:3px}
+.feature{background:var(--card3);padding:5px 10px;margin:4px 0;border-radius:8px;font-size:.9rem}
+.feature i{display:inline-block;border-radius:8px;background:#5eead4;height:10px;width:16px}
+.game .lit{background:#164e63;color:#cffafe;box-shadow:inset 0 0 0 1px #22d3ee}
+.belt{background:repeating-linear-gradient(112deg,#202c40 0 12px,#2a374b 12px 16px);border-block:3px solid #64748b;padding:6px;position:relative;text-align:right;min-height:46px}
+.belt span{font-size:24px;position:absolute;left:0;top:0;transition:left .4s}
+.bins>div{flex:1;padding:6px;text-align:center;background:#273449;border-radius:0 0 12px 12px;box-shadow:inset 0 -4px #192337}
+#batch{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:8px}
+#batch button,.team{background:var(--card3);color:var(--ink);border:1px solid var(--hair);border-radius:8px;padding:6px;cursor:pointer}
+.storefront{flex-wrap:nowrap;perspective:320px;margin-top:6px}
+.storefront span{flex:1;text-align:center;background-color:#212d40;border-top:5px solid #64748b;border-radius:6px;padding:7px 2px;transform:rotateX(-12deg);font-size:.85rem}
+.storefront .lit{border-color:#5eead4;background-color:#164e63}
+#floor{height:clamp(164px,24vh,235px);position:relative;overflow:hidden;background-image:linear-gradient(30deg,#759abd17 1px,transparent 1px),linear-gradient(150deg,#759abd17 1px,transparent 1px),linear-gradient(#172133,#0c111d);background-size:34px 20px,34px 20px,auto}
+.shopper,.flag{position:absolute;transform:translate(-50%,-50%);transition:left .55s ease,top .55s ease,background .35s}
+.shopper{padding:0;border:none;background:#879eb2;width:clamp(5px,1vw,10px);height:10px;border-radius:50%;cursor:pointer;font-size:.87rem;white-space:nowrap;line-height:1}
+.shopper.selected,.shopper:focus,.shopper:hover{z-index:3;outline:2px solid #fff;outline-offset:2px}
+.flag{font-size:.8rem;background:#060c19dc;padding:2px 5px;border-radius:6px;pointer-events:none}
+#teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+.team{font-size:.82rem;text-align:left}
+.game .team:disabled{opacity:1}
+.team:enabled:hover{background:#214354}
+.team span{display:block}
+.team meter,#client meter{width:36px;height:9px}
+.studio{grid-template-columns:1fr .9fr 1.2fr;align-items:stretch}
+.studio>div{min-width:0}
+.lesson,#board{background:var(--card3);border:1px solid var(--hair);padding:12px;border-radius:14px;position:relative}
+#board{border:4px solid #64748b;background:#dfeef4;color:#0f2941;align-self:center;font-size:.87rem}
+#board:empty::after{content:'A  /  B  ?';font-size:2rem;color:#60748c}
+#board small{color:#214354}
+.prob{margin:8px 0;font-variant-numeric:tabular-nums}
+.prob meter{width:44px;flex:1}
+.prob span{max-width:40%}
+.robot-room{text-align:center;display:grid;align-content:center;justify-items:center;padding:12px;gap:12px}
+#bubble{background:#d5fbf2;border-radius:20px 20px 20px 2px;padding:10px;color:#0b2832;min-height:46px;max-width:100%;overflow-wrap:anywhere}
+#bot{width:100px;transform-origin:50% 100%}
+#face{background:#0b1c33;color:#5eead4;border:8px solid #c0e4f0;border-radius:26px;box-shadow:0 4px #56718e,0 0 24px #2dd4bf33;padding:10px 0;font:bold 18px system-ui}
+#bot div+div{background:#c0e4f0;border-radius:12px 12px 20px 20px;color:#007878;font-size:22px;width:62px;margin:5px auto 0}
+#bot.nod{animation:nod .45s ease}
+.lesson.send:after{content:'💌';position:absolute;top:36%;right:0;z-index:3;font-size:32px;animation:deliver .95s both}
+@keyframes nod{50%{transform:rotate(-7deg) scale(.97,.88)}}
+@keyframes deliver{0%{opacity:0}30%{opacity:1}100%{transform:translate(140px,90px) scale(.4);opacity:0}}
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:760px){
+  .game h1{width:100%}.game .btn{font-size:.82rem;padding:7px 9px}
+  .factory,.studio{grid-template-columns:1fr;gap:6px}
+  .studio{grid-template-columns:1fr 1fr}.studio #board{grid-column:1/-1}
+  .lesson,.robot-room{padding:7px;font-size:.83rem}.lesson textarea{height:95px}
+  .game .btns{gap:5px;margin:5px 0}.shop-controls{font-size:.8rem}
+  .storefront span{font-size:.71rem}.objective{font-size:.87rem;gap:3px}
+  .game .road-game{max-width: min(86vw,36vh)}
+  #space{height:clamp(195px,31vh,290px)}
+  #teams{grid-template-columns:repeat(3,minmax(0,1fr))}.team{font-size:.74rem;padding:4px}.team meter{display:block}
+  .flag{font-size:.69rem}.shopper{height:6px}.shopper:focus{outline-offset:3px}
+  @keyframes deliver{0%{opacity:0}30%{opacity:1}100%{transform:translate(66px,78px) scale(.4);opacity:0}}
+}
+@media(max-width:420px){.hero .big{font-size:clamp(1.9rem,9vw,2.4rem)!important}.game .g-fields label{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.game *,.lesson.send:after,#bot.nod{animation:none!important;transition:none!important}}
+#replays{max-height:135px;overflow:auto}
+@media(max-width:480px){
+  .intro-nav .intro-home{grid-column:1/-1;grid-row:2;margin:0}
+  .intro-nav .intro-dots{grid-row:3}
+  .intro-nav .intro-control{padding-inline:6px}
+}

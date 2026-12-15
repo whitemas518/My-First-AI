@@ -51,10 +51,11 @@
     data.forEach((d, i) => d.test = i < nTest);
     s.data = data; s.model = null; s.lossHist = [];
   }
-  MFA.fruitBatch = (fx, fy, seed) => {
-    const s = { p: { fx, fy, seed, n: 32, noise: 0.5, fruits: 'apple,orange,banana' } };
+  MFA.fruitFeatures = FEATS;
+  MFA.fruitBatch = (axes, seed) => {
+    const s = { p: { seed, n: 32, noise: 0.5, fruits: 'apple,orange,banana' } };
     makeData(s);
-    return s.data.map(d => ({ ...d, x: toX(s, d), name: FRUITS[d.k].name, emoji: FRUITS[d.k].emoji }));
+    return s.data.map((d,i) => ({ ...d, test:i<20, x:axes.map(k=>norm(k,d.f[k])*2-1), name: FRUITS[d.k].name, emoji: FRUITS[d.k].emoji }));
   };
   function accuracy(s, test) {
     const ds = s.data.filter(d => d.test === test); if (!ds.length || !s.model) return null;

@@ -66,11 +66,11 @@
   // the 64-neuron model is trained in small chunks while the first scenes play
   function trainManyLater(D, ready) {
     const m = new ML.MLP([2, 64, 1], { act: 'tanh', out: 'sigmoid', seed: 5 });
-    const X = D.trn.map(d => [d.x, d.y]), Y = D.trn.map(d => [d.c]); let e = 0; let stop = false;
-    const chunk = () => { if (stop) return; for (let k = 0; k < 60 && e < 600; k++, e++) m.trainBatch(X, Y, 0.05);
-      if (e < 600) setTimeout(chunk, 16); else { const f = D.prob(m); D.many = { m, f, te: D.accOf(f, D.te), tr: D.accOf(f, D.trn), params: m.paramCount() }; ready(); } };
-    setTimeout(chunk, 300);
-    return () => { stop = true; };
+    const X = D.trn.map(d => [d.x, d.y]), Y = D.trn.map(d => [d.c]); let e = 0; let timer;
+    const chunk = () => { for (let k = 0; k < 60 && e < 600; k++, e++) m.trainBatch(X, Y, 0.05);
+      if (e < 600) timer = setTimeout(chunk, 16); else { const f = D.prob(m); D.many = { m, f, te: D.accOf(f, D.te), tr: D.accOf(f, D.trn), params: m.paramCount() }; ready(); } };
+    timer = setTimeout(chunk, 300);
+    return () => clearTimeout(timer);
   }
 
   const TOKENS = {
@@ -177,7 +177,7 @@
       const [, zh, en, subZh, subEn, tagZh, tagEn] = SCENES[sc];
       el.setAttribute('aria-label', tr('開場動畫', 'Intro animation'));
       play.textContent = pausedAt === null ? tr('暫停', 'Pause') : tr('繼續播放', 'Resume');
-      $('.intro-home', el).textContent = tr('回首頁', 'Home');
+      $('.intro-home', el).textContent = tr('直接進入首頁', 'Go to home');
       lang.textContent = tr('EN', '繁中');
       prev.textContent = tr('← 上一頁', '← Previous');
       next.textContent = tr('下一頁 →', 'Next →');
@@ -186,7 +186,7 @@
       $('small', cap).textContent = tr(subZh, subEn);
       $('h1', endBox).textContent = tr('透過訓練 AI，認識 AI。', 'Learning AI by Training AI.');
       $('p', endBox).textContent = tr('從一條直線到語言模型：每一站都從上一站的極限開始，每個模型都在你的瀏覽器裡真的訓練，不用寫程式。', 'From a straight line to a language model: every stage starts where the last one fails, and every model really trains in your browser — no coding needed.');
-      $('.intro-go span', el).textContent = tr('開始探索', 'Start exploring');
+      $('.intro-go span', el).textContent = tr('開始體驗', 'Start experience');
       $('.intro-replay', el).textContent = tr('再看一次', 'Replay');
       resize();
     }

@@ -294,7 +294,7 @@
     const R = store()[id]; if (R && b.run) { try { b.run($('#thr-out')); } catch (e) { console.error(e); } }
     btn.onclick = () => {
       btn.disabled = true; const out = $('#thr-out'); out.innerHTML = `<div class="small">${tr('計算中…', 'Running…')}</div>`;
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         try {
           const res = b.run(out); save(id, res);
           const w = $('#thr-why'); w.innerHTML = b.why(res); w.hidden = false; $('#thr-next').hidden = false;
@@ -302,6 +302,7 @@
         } catch (e) { console.error(e); out.innerHTML = `<div class="small">${tr('執行失敗，請重新整理後再試。', 'Something went wrong — reload and try again.')}</div>`; }
         btn.disabled = false;
       }, 30);
+      MFA.onCleanup(() => clearTimeout(timer));
     };
   }
 

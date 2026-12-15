@@ -36,13 +36,14 @@
     s.epRet.push(ret); s.epLen.push(len); s.epGoal.push(kind === 'goal' ? 1 : 0);
   }
 
-  MFA.driveTrial = (cells, p, n, seed) => {
+  MFA.driveTrial = (cells, p, n, seed, Q) => {
     const s = { cells, p: { alpha: 0.5, gamma: 0.9, eps: 0.25, ...p }, start: [0, 0] };
     resetQ(s);
+    if (Q) s.Q = Q.map(row=>row.slice());
     const world = env(s), rand = ML.rng(seed);
     const trace = [world.reset()];
-    for (let i = 0; i < n; i++) episode(s, world, rand, i === 0 ? trace : null);
-    return { trace, hits: s.epGoal, route: ML.greedyRollout(world, x => s.Q[x], 40) };
+    for (let i = 0; i < n; i++) episode(s, world, rand, i === n-1 ? trace : null);
+    return { Q:s.Q, trace:{path:trace,ret:s.epRet.at(-1),kind:cells[trace.at(-1)]===2?'trap':s.epGoal.at(-1)?'goal':'timeout',reached:!!s.epGoal.at(-1)}, route: ML.greedyRollout(world, x => s.Q[x], 40) };
   };
   function drawGrid() {
     const s = S(); const el = $('#rd-grid'); if (!el) return;
