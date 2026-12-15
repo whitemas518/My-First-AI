@@ -337,3 +337,6 @@ b,strong{font-weight:600}
 .q4-overlay .ov-notes{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:14px;line-height:1.7}
 .q4-overlay .ov-notes p{margin:0 0 8px}.q4-overlay .ov-notes p:last-child{margin:0}
 .q4-overlay .ov-notes b{color:var(--ink);font-weight:600}
+/* intro end: keep the title readable over the larger network */
+.intro-end{isolation:isolate}
+.intro-end::before{content:"";position:absolute;inset:-14% -18%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(13,14,18,.92),rgba(13,14,18,.72) 55%,rgba(13,14,18,0))}

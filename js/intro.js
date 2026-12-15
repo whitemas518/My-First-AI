@@ -469,10 +469,15 @@
       else if (sc === 7) scenePaths(lt);
       else if (sc === 8) sceneTokens(lt);
       else if (sc === 9) scenePref(lt);
-      else drawNet(netPos([2, 6, 6, 6, 1]), 1, lerp(0.25, 0.08, ease(lt / 0.8)), lt);
+      else {
+        // end frame: a large network behind the title that keeps pulsing
+        const big = netPos([2, 6, 6, 6, 1], W / 2, H * 0.48, Math.min(W * 0.9, 1180), Math.min(H * 0.6, 520));
+        drawNet(big, 1, lerp(0.32, 0.2, ease(lt / 0.8)), still ? lt : elapsed, { r: Math.max(9, Math.min(20, W * 0.015)) });
+      }
       ctx.restore();
       if (pausedAt === null) {
-        if (lt < duration) raf = requestAnimationFrame(frame);
+        if (sc === last && !still) { if (lt >= duration) play.disabled = true; raf = requestAnimationFrame(frame); }
+        else if (lt < duration) raf = requestAnimationFrame(frame);
         else play.disabled = true;
       }
     }
