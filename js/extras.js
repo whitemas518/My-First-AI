@@ -1,5 +1,5 @@
 /* ============================================================
-   extras.js — onboarding tour, demo mode, run comparison,
+   extras.js — interactive tutorial, run comparison,
    learning map, saved progress, mobile helpers, sharing,
    proactive tutor nudges and the teacher guide.
    ============================================================ */
@@ -129,42 +129,14 @@
 
   // ---------- onboarding tour ----------
   const TOUR = [
-    { sel: id => `#inq-${id}`, t: ['① 每個實驗都從一個「探究問題」開始。可以用下拉選單換問題。', '① Every lab starts with an inquiry question. Use the drop-down to switch questions.'] },
-    { sel: id => `#inq-${id} .opts`, t: ['② 動手前先猜猜看：選一個你預測的結果。', '② Before experimenting, guess: pick your predicted outcome.'] },
-    { sel: () => 'ctl', t: ['③ 控制變因：一次只改一個設定，其他保持不變。', '③ Controlled variables: change one setting at a time and keep the rest the same.'] },
-    { sel: () => 'main .btns .btn.go', t: ['④ 按這裡讓模型真的訓練。改變設定後再訓練一次，就能比較。', '④ Press here to really train the model. Change a setting and train again to compare.'] },
-    { sel: () => 'hist', t: ['⑤ 每次訓練都會記在這裡，系統會自動用文字比較，也可以勾兩次並排比較。', '⑤ Every run is recorded here with an automatic written comparison; tick two runs to compare side by side.'] },
-    { sel: id => `#code-${id}`, t: ['⑥ 程式碼判讀：設定會同步改寫 Python 程式碼，點一行看說明。', '⑥ Code reading: your settings rewrite the Python live — tap a line for an explanation.'] }
+    ['① 每個實驗都從一個「探究問題」開始。可以用下拉選單換問題。', '① Every lab starts with an inquiry question. Use the drop-down to switch questions.'],
+    ['② 動手前先猜猜看：選一個你預測的結果。', '② Before experimenting, guess: pick your predicted outcome.'],
+    ['③ 控制變因：一次只改一個設定，其他保持不變。', '③ Controlled variables: change one setting at a time and keep the rest the same.'],
+    ['④ 按這裡讓模型真的訓練。改變設定後再訓練一次，就能比較。', '④ Press here to really train the model. Change a setting and train again to compare.'],
+    ['⑤ 每次訓練都會記在這裡，系統會自動用文字比較，也可以勾兩次並排比較。', '⑤ Every run is recorded here with an automatic written comparison; tick two runs to compare side by side.'],
+    ['⑥ 程式碼判讀：設定會同步改寫 Python 程式碼，點一行看說明。', '⑥ Code reading: your settings rewrite the Python live — tap a line for an explanation.']
   ];
-  function tourTarget(step, id) {
-    const sel = step.sel(id);
-    if (sel === 'ctl') { const l = $$('main .sec-label').find(e => /控制變因|Settings/.test(e.textContent)); return l && l.closest('.card'); }
-    if (sel === 'hist') { const h = $('main [id$="-hist"]'); return h && h.closest('.card'); }
-    return $(sel);
-  }
-  MFA.tour = function (id) {
-    let i = 0; let hi = null;
-    let box = $('#tour'); if (!box) { box = document.createElement('div'); box.id = 'tour'; document.body.appendChild(box); }
-    const end = (quiet) => { if (hi) hi.classList.remove('tour-hi'); box.className = ''; box.innerHTML = ''; MFA.ls.set('mfa.tour.' + id, '1');
-      if (quiet === true) return; MFA.toast(tr('隨時可以點上方的「操作導覽」再看一次', 'You can replay this anytime with “Guided tour” at the top'));
-      const b = $('#hd-tour'); if (b) { b.classList.remove('flash-target'); void b.offsetWidth; b.classList.add('flash-target'); } };
-    const step = () => {
-      if (hi) hi.classList.remove('tour-hi');
-      while (i < TOUR.length && !tourTarget(TOUR[i], id)) i++;
-      if (i >= TOUR.length) return end();
-      hi = tourTarget(TOUR[i], id); const card = hi.closest('.card'); if (card) card.classList.remove('collapsed');
-      hi.classList.add('tour-hi'); hi.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      box.className = 'open';
-      box.innerHTML = `<div class="tb"><div class="small">${tr('操作導覽', 'Guided tour')} · ${i + 1}/${TOUR.length}</div><div class="steps">${TOUR.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div><div style="margin:4px 0 8px">${L(TOUR[i].t)}</div>
-        <div class="btns" style="margin:0"><button class="btn go sm" id="tour-n">${i === TOUR.length - 1 ? tr('開始動手！', 'Let me try!') : tr('下一步 →', 'Next →')}</button><button class="btn sm" id="tour-s">${tr('略過導覽', 'Skip')}</button><button class="btn sm dark" id="tour-d">${tr('看示範', 'Watch a demo')}</button></div></div>`;
-      $('#tour-n').onclick = () => { i++; step(); };
-      $('#tour-s').onclick = end;
-      $('#tour-d').onclick = () => { end(true); MFA.demo(id); };
-    };
-    step();
-  };
 
-  // ---------- demo mode: run one complete experiment automatically ----------
   const DEMO = {
     fruit: { noise: { ctl: ['slider', 'fr-noise'], v: [0.1, 0.8] }, n: { ctl: ['slider', 'fr-n'], v: [5, 40] }, epochs: { ctl: ['slider', 'fr-ep'], v: [20, 400] },
       feat: { pre: [['select', 'fr-fx', 'size'], ['select', 'fr-fy', 'elong']], ctl: ['select2'], v: [['color', 'weight'], ['size', 'elong']] } },
@@ -178,9 +150,7 @@
     nexttoken: { n: { ctl: ['slider', 'nt-n'], v: [1, 4] }, temp: { ctl: ['slider', 'nt-t'], v: [0.3, 2] } },
     pref: { beta: { pre: [['click', 'pf-auto']], ctl: ['slider', 'pf-beta'], v: [0, 3] } }
   };
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  async function setCtl(kind, id, v) {
-    await wait(350);
+  function setCtl(kind, id, v) {
     if (kind === 'slider') { const e = $('#' + id); if (!e) return; e.value = v; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); flash(e); }
     else if (kind === 'select') { const e = $('#' + id); if (!e) return; e.value = v; e.dispatchEvent(new Event('change')); flash(e); }
     else if (kind === 'seg') { const b = $(`[data-seg="${id}"] button[data-v="${v}"]`); if (b && !b.classList.contains('on')) b.click(); if (b) flash(b); }
@@ -188,13 +158,6 @@
   }
   function flash(e) { const c = e.closest('.card') || e; c.classList.remove('collapsed'); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.remove('flash-target'); void c.offsetWidth; c.classList.add('flash-target'); }
   function banner(html) { let b = $('#demo-banner'); if (!b) { b = document.createElement('div'); b.id = 'demo-banner'; document.body.appendChild(b); } b.innerHTML = html; b.className = html ? 'open' : ''; }
-  async function trainAndWait(id) {
-    const s = MFA.store[id]; const before = (s.runs || []).length;
-    const btn = $('main .btns .btn.go'); if (!btn) return;
-    flash(btn); await wait(500); btn.click();
-    for (let t = 0; t < 600; t++) { await wait(100); if ((MFA.store[id].runs || []).length > before) break; if (MFA.current !== MFA.labs[id]) throw new Error('left'); }
-    await wait(500);
-  }
   // after a demo: hand the controls to the learner
   function ctlEl(d) {
     const k = d.ctl ? d.ctl[0] : null, i = d.ctl ? d.ctl[1] : null;
@@ -227,29 +190,211 @@
       $('#demo-stop').onclick = () => banner(''); setTimeout(() => { if ($('#demo-banner') && /第一個實驗|own experiment/.test($('#demo-banner').textContent)) banner(''); }, 9000);
     }
   }
-  MFA.demo = async function (id) {
-    const s = MFA.store[id]; if (!s || !s.inqObj) return;
-    let qi = s.inq.qi; const specs = DEMO[id] || {};
-    if (!specs[s.inqObj.qs[qi].id]) { qi = s.inqObj.qs.findIndex(q => specs[q.id]); if (qi < 0) return; s.inq.qi = qi; MFA.render(); await wait(300); }
-    const q = s.inqObj.q, d = specs[q.id];
-    try {
-      banner(`<b>${tr('示範模式', 'Demo mode')}</b>：${tr('看系統幫你跑一次完整流程', 'watch one complete experiment')} <button class="btn sm" id="demo-stop">${tr('停止', 'Stop')}</button>`);
-      $('#demo-stop').onclick = () => { banner(''); MFA.render(); };
-      // 1-2: question + prediction
-      const opt = $(`#inq-${id} .opts input`); if (opt && !s.inq.pred[q.id]) { flash(opt); await wait(700); opt.click(); }
-      for (const p of d.pre || []) await setCtl(p[0], p[1], p[2]);
-      if (d.once) { await trainAndWait(id); }
-      else {
-        for (const v of d.v) {
-          if (d.ctl[0] === 'select2') { await setCtl('select', 'fr-fx', v[0]); await setCtl('select', 'fr-fy', v[1]); }
-          else await setCtl(d.ctl[0], d.ctl[1], v);
-          await trainAndWait(id);
+  const tutorialTitle = () => tr('互動式操作導覽', 'Interactive Tutorial');
+  let activeTour = null;
+
+  MFA.tour = function (id) {
+    const s = MFA.store[id];
+    if (!s?.inqObj || !DEMO[id] || activeTour) return;
+    const q = () => s.inqObj.q;
+    const question = q().id;
+    const d = DEMO[id][question];
+    if (!d) return;
+    banner('');
+    s._handoff = null;
+    MFA.ls.set('mfa.tour.' + id, '1');
+    const box = document.createElement('div');
+    box.id = 'tour';
+    box.className = 'open';
+    box.innerHTML = `<div class="tb">
+      <div class="small"></div><div class="steps">${TOUR.map(() => '<i></i>').join('')}</div>
+      <div class="tour-copy" aria-live="polite"></div>
+      <div class="btns">
+        <button class="btn sm" id="tour-p"></button><button class="btn go sm" id="tour-play"></button>
+        <button class="btn sm" id="tour-n"></button><button class="btn sm" id="tour-s"></button>
+      </div></div>`;
+    document.body.appendChild(box);
+    const prev = $('#tour-p'), play = $('#tour-play'), next = $('#tour-n');
+    const inquiry = sel => $('#inq-' + id + ' ' + sel);
+    const train = () => $('main .lab-grid .btns .btn.go');
+    const history = () => $('main [id$="-hist"]');
+    const line = () => {
+      const lines = $$('#code-' + id + ' .ln');
+      const explained = el => s.cp.lines[+el.dataset.i]?.e;
+      return lines.find(el => el.classList.contains('chg') && explained(el)) || lines.find(explained) || lines[0];
+    };
+    const targets = [() => inquiry('.inq-sel') || inquiry('.q'), () => inquiry('.opts'), () => ctlEl(d), train, history, line];
+    let i = 0, paused = false, hi, target, timer, due, remaining, pending, before = null;
+    let copy;
+
+    function paint() {
+      $('.small', box).textContent = tutorialTitle() + ' · ' + (i + 1) + '/' + TOUR.length;
+      $$('.steps i', box).forEach((dot, k) => dot.classList.toggle('on', k <= i));
+      const body = $('.tour-copy', box);
+      const text = copy();
+      if (body.textContent !== text) { body.textContent = text; body.scrollTop = 0; }
+      prev.textContent = tr('上一步', 'Previous');
+      play.textContent = paused ? tr('繼續', 'Resume') : tr('暫停', 'Pause');
+      next.textContent = tr('下一步', 'Next');
+      $('#tour-s').textContent = tr('結束導覽', 'End tutorial');
+      prev.disabled = i === 0;
+      next.disabled = i === TOUR.length - 1;
+    }
+    function highlight(find) {
+      hi?.classList.remove('tour-hi');
+      target = find;
+      hi = find?.();
+      if (!hi) return;
+      hi.closest('.card')?.classList.remove('collapsed');
+      hi.classList.add('tour-hi');
+      hi.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+    }
+    // One pending action per tour. Pausing preserves the unread part of the delay.
+    function schedule(fn, ms) {
+      clearTimeout(timer);
+      pending = fn;
+      remaining = ms;
+      if (paused) return;
+      due = performance.now() + ms;
+      timer = setTimeout(() => { if (activeTour === session) fn(); }, ms);
+    }
+    function stopRun() {
+      const running = before !== null && s.runs.length === before;
+      before = null;
+      if (running && MFA.current?.id === id) MFA.render();
+    }
+    function end(complete = false) {
+      clearTimeout(timer);
+      highlight(null);
+      document.removeEventListener('change', changed);
+      box.remove();
+      activeTour = null;
+      stopRun();
+      if (complete && s.runs.length) handoff(id, q(), d);
+    }
+    function step(index) {
+      if (index >= TOUR.length) return end(true);
+      if (index < 0) return;
+      highlight(null);
+      stopRun();
+      i = index;
+      copy = () => L(TOUR[i]);
+      paint();
+      schedule(() => {
+        highlight(targets[i]);
+        schedule(demonstrate, 1500);
+      }, Math.max(4200, copy().length * tr(170, 65)));
+    }
+    function explain(text) {
+      copy = text;
+      paint();
+      schedule(() => step(i + 1), Math.max(5200, Math.min(16000, copy().length * tr(190, 70))));
+    }
+    function settings(round, done) {
+      const actions = round ? [] : [...(d.pre || [])];
+      if (!d.once) {
+        const value = d.v[round];
+        if (d.ctl[0] === 'select2') actions.push(['select', 'fr-fx', value[0]], ['select', 'fr-fy', value[1]]);
+        else actions.push([...d.ctl, value]);
+      }
+      function apply() {
+        if (!actions.length) return done();
+        setCtl(...actions.shift());
+        schedule(apply, 950);
+      }
+      apply();
+    }
+    function run(round) {
+      const button = train();
+      if (!button || button.disabled) {
+        end();
+        return MFA.toast(tr('請等目前的實驗完成再啟動導覽。', 'Wait for the current run to finish before starting the tutorial.'));
+      }
+      before = s.runs.length;
+      session.round = round;
+      copy = () => d.once ? tr('正在比較兩個模型…', 'Comparing both models…') :
+        tr('正在執行第 ' + (round + 1) + ' 次實驗…', 'Running experiment ' + (round + 1) + '…');
+      paint();
+      button.click();
+      let attempts = 0;
+      function check() {
+        if (s.runs.length <= before) {
+          if (++attempts < 600) return schedule(check, 100);
+          end();
+          return MFA.toast(tr('未取得實驗紀錄，請檢查設定。', 'No run recorded. Check your settings.'));
+        }
+        before = null;
+        if (!round && !d.once) {
+          copy = () => tr('第一次結果已記錄。現在只改變「' + L(q().varName) + '」，再做一次。', 'First result saved. Change only “' + L(q().varName) + '” and run again.');
+          paint();
+          schedule(() => {
+            highlight(targets[2]);
+            schedule(() => settings(1, () => { highlight(train); schedule(() => run(1), 1300); }), 1200);
+          }, 4200);
+        } else {
+          highlight(() => inquiry('.verdict-box'));
+          explain(() => inquiry('.verdict-box .verdict')?.innerText.split('\n').slice(0, 3).join(' ') || L(q().why));
         }
       }
-      const vb = $(`#inq-${id} .verdict-box`); if (vb) flash(vb);
-      await wait(1200);
-      handoff(id, q, d);
-    } catch (e) { banner(''); }
+      schedule(check, 500);
+    }
+    function demonstrate() {
+      if (i === 0) {
+        const select = inquiry('.inq-sel');
+        if (select) { select.value = s.inq.qi; select.dispatchEvent(new Event('change')); }
+        highlight(() => inquiry('.q'));
+        explain(() => L(q().text));
+      } else if (i === 1) {
+        const opt = inquiry('.opts input:checked') || inquiry('.opts input');
+        opt?.click();
+        explain(() => tr('已記下預測「', 'Prediction saved: “') + inquiry('.opts label.on')?.textContent.trim() + tr('」。稍後用結果驗證。', '”. Compare it with the result later.'));
+      } else if (i === 2) {
+        settings(0, () => explain(() => tr('已設定「' + L(q().varName) + '」。接著觀察「' + L(q().metricName) + '」。', '“' + L(q().varName) + '” is set. Watch “' + L(q().metricName) + '” next.')));
+      } else if (i === 3) {
+        run(0);
+      } else if (i === 4) {
+        const picks = $$('input[data-run]', history()).slice(0, 2);
+        const ids = picks.map(el => el.dataset.run);
+        for (const key of ids.reverse()) {
+          const cb = $('input[data-run="' + key + '"]', history());
+          if (!cb.checked) cb.click();
+        }
+        highlight(() => $('.verdict', history()) || history());
+        explain(() => $('.verdict', history())?.textContent || tr('先完成訓練，才能比較紀錄。', 'Complete training first to compare runs.'));
+      } else {
+        line()?.click();
+        explain(() => $('#codex-' + id).textContent);
+      }
+    }
+    const session = activeTour = {
+      id, end,
+      redraw() {
+        if (target) highlight(target);
+        if (i === 5 && target && !$('#code-' + id + ' .sel')) line()?.click();
+        paint();
+        // Lab re-rendering cancels unfinished training. Resume only the missing run.
+        if (before !== null && s.runs.length === before) {
+          before = null;
+          schedule(() => run(session.round), 500);
+        }
+      }
+    };
+    prev.onclick = () => step(i - 1);
+    next.onclick = () => step(i + 1);
+    $('#tour-s').onclick = () => end();
+    play.onclick = () => {
+      paused = !paused;
+      if (paused) {
+        clearTimeout(timer);
+        remaining = Math.max(0, due - performance.now());
+      } else schedule(pending, remaining);
+      paint();
+    };
+    function changed(event) {
+      if (event.target.matches('.inq-sel') && q().id !== question) end();
+    }
+    document.addEventListener('change', changed);
+    step(0);
   };
 
   // ---------- concept links between labs + quick checks ----------
@@ -322,9 +467,9 @@
     if (head) {
       const bar = document.createElement('div'); bar.className = 'btns'; bar.style.marginTop = '10px';
       const sl = Object.values(MFA.labs).filter(l => l.stage === lab.stage); const pos = sl.indexOf(lab) + 1;
-      bar.innerHTML = `<a class="btn sm" href="#map" id="hd-map" style="text-decoration:none">${MFA.icon('map', 16)}<span>${tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`)}</span></a>` + (s.inqObj ? `<button class="btn sm" id="hd-tour">${MFA.icon('compass', 16)}${tr('操作導覽', 'Guided tour')}</button><button class="btn sm dark" id="hd-demo">${MFA.icon('play', 16)}${tr('一鍵示範', 'Run a demo')}</button>` : '');
+      bar.innerHTML = `<a class="btn sm" href="#map" id="hd-map" style="text-decoration:none">${MFA.icon('map', 16)}<span>${tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`)}</span></a>` + (s.inqObj && DEMO[lab.id] ? `<button class="btn sm" id="hd-tour">${MFA.icon('compass', 16)}${tutorialTitle()}</button>` : '');
       head.appendChild(bar);
-      if (s.inqObj) { $('#hd-tour').onclick = () => MFA.tour(lab.id); $('#hd-demo').onclick = () => MFA.demo(lab.id); }
+      if (s.inqObj && DEMO[lab.id]) $('#hd-tour').onclick = () => MFA.tour(lab.id);
     }
     // concept links + quick check
     const wrap = document.createElement('div'); wrap.innerHTML = linkCard(lab.id); if (wrap.firstElementChild) main.appendChild(wrap.firstElementChild);
@@ -347,8 +492,19 @@
         card.appendChild(b);
       }
     });
-    // first visit: start the tour
-    if (s.inqObj && !MFA.ls.get('mfa.tour.' + lab.id) && !MFA.ls.get('mfa.tour.off')) setTimeout(() => { if (MFA.current === lab) MFA.tour(lab.id); }, 600);
+    // Lab rendering replaces controls on language changes. Rebind to the new DOM.
+    if (activeTour?.id === lab.id) activeTour.redraw();
+    if (s.inqObj && DEMO[lab.id]) {
+      const first = setTimeout(() => {
+        if (MFA.current === lab && !MFA.ls.get('mfa.tour.' + lab.id) && !MFA.ls.get('mfa.tour.off')) MFA.tour(lab.id);
+      }, 600);
+      MFA.onCleanup(() => {
+        clearTimeout(first);
+        if (activeTour?.id === lab.id) queueMicrotask(() => {
+          if (MFA.current !== lab && activeTour?.id === lab.id) activeTour.end();
+        });
+      });
+    }
   };
   MFA.enhanceLinks = function (id) {
     $$(`input[name="chk-${id}"]`).forEach(r => r.onchange = () => {
@@ -420,7 +576,7 @@
       <div class="grid g2">
         <div class="card"><h3>${tr('建議流程（約 2 × 50 分鐘）', 'Suggested flow (about 2 × 50 min)')}</h3><ol>
           <li>${tr('前測（5 分）：「前測／後測」頁，請學生用代號作答。', 'Pre-test (5 min) on the “Pre/post test” page, using participant codes.')}</li>
-          <li>${tr('階段 1（30 分）：老師用「一鍵示範」帶一次水果分類，再讓學生分組做消費分群、道路探索。', 'Stage 1 (30 min): demo fruit classification with “Run a demo”, then groups do clustering and road exploration.')}</li>
+          <li>${tr('階段 1（30 分）：老師用「互動式操作導覽」帶一次水果分類，再讓學生分組做消費分群、道路探索。', 'Stage 1 (30 min): demo fruit classification with “Run a demo”, then groups do clustering and road exploration.')}</li>
           <li>${tr('階段 2（15 分）：帶傘判斷，用「單一樣本更新一步」逐步講解梯度下降。', 'Stage 2 (15 min): the umbrella lab; use “One-sample step” to walk through gradient descent.')}</li>
           <li>${tr('階段 3（20 分）：三組各選一個深度學習對照實驗，上台分享比較結果。', 'Stage 3 (20 min): three groups each take one comparison lab and present results.')}</li>
           <li>${tr('階段 4（20 分）：用班上自己的文字訓練「下一個字預測」，討論提示詞／訓練／推論。', 'Stage 4 (20 min): train next-token prediction on the class’s own text; discuss prompts vs training vs inference.')}</li>
