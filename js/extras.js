@@ -227,6 +227,7 @@
       $('#demo-stop').onclick = () => banner(''); setTimeout(() => { if ($('#demo-banner') && /第一個實驗|own experiment/.test($('#demo-banner').textContent)) banner(''); }, 9000);
     }
   }
+  MFA._DEMO = DEMO; MFA._demoHelpers = { setCtl, trainAndWait, flash, ctlEl, pointAt };
   MFA.demo = async function (id) {
     const s = MFA.store[id]; if (!s || !s.inqObj) return;
     let qi = s.inq.qi; const specs = DEMO[id] || {};
@@ -322,9 +323,8 @@
     if (head) {
       const bar = document.createElement('div'); bar.className = 'btns'; bar.style.marginTop = '10px';
       const sl = Object.values(MFA.labs).filter(l => l.stage === lab.stage); const pos = sl.indexOf(lab) + 1;
-      bar.innerHTML = `<a class="btn sm" href="#map" id="hd-map" style="text-decoration:none">${MFA.icon('map', 16)}<span>${tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`)}</span></a>` + (s.inqObj ? `<button class="btn sm" id="hd-tour">${MFA.icon('compass', 16)}${tr('操作導覽', 'Guided tour')}</button><button class="btn sm dark" id="hd-demo">${MFA.icon('play', 16)}${tr('一鍵示範', 'Run a demo')}</button>` : '');
+      bar.innerHTML = `<a class="btn sm" href="#map" id="hd-map" style="text-decoration:none">${MFA.icon('map', 16)}<span>${tr(`階段 ${lab.stage} · 第 ${pos}/${sl.length} 個實驗 · 探究 ${stepsDone(lab.id)}/6`, `Stage ${lab.stage} · lab ${pos}/${sl.length} · steps ${stepsDone(lab.id)}/6`)}</span></a>` ;
       head.appendChild(bar);
-      if (s.inqObj) { $('#hd-tour').onclick = () => MFA.tour(lab.id); $('#hd-demo').onclick = () => MFA.demo(lab.id); }
     }
     // concept links + quick check
     const wrap = document.createElement('div'); wrap.innerHTML = linkCard(lab.id); if (wrap.firstElementChild) main.appendChild(wrap.firstElementChild);
@@ -332,15 +332,8 @@
       const p = MFA.progress[lab.id] = MFA.progress[lab.id] || {}; p.check = +r.value; MFA.saveProgress();
       const c = $('#link-card'); c.outerHTML = linkCard(lab.id); MFA.enhanceLinks(lab.id);
     });
-    // collapsible cards + full-screen charts
-    const narrow = window.innerWidth < 760;
+    // full-screen charts
     $$('.lab-grid .card', main).forEach(card => {
-      const lbl = card.firstElementChild;
-      if (lbl && lbl.classList.contains('sec-label') && !card.classList.contains('inq')) {
-        lbl.classList.add('toggle'); lbl.title = tr('點一下可收合', 'Tap to collapse');
-        lbl.onclick = () => { card.classList.toggle('collapsed'); if (!card.classList.contains('collapsed') && MFA.current && MFA.current.redraw) MFA.current.redraw(); };
-        if (narrow && /程式碼判讀|Code reading/.test(lbl.textContent)) card.classList.add('collapsed');
-      }
       if ($('canvas', card) && !$('.fs-btn', card)) {
         const b = document.createElement('button'); b.className = 'fs-btn'; b.type = 'button'; b.textContent = '⤢'; b.title = tr('全螢幕', 'Full screen');
         b.onclick = () => { card.classList.toggle('full'); document.body.classList.toggle('noscroll', card.classList.contains('full')); b.textContent = card.classList.contains('full') ? '✕' : '⤢'; window.dispatchEvent(new Event('resize')); };
@@ -348,7 +341,7 @@
       }
     });
     // first visit: start the tour
-    if (s.inqObj && !MFA.ls.get('mfa.tour.' + lab.id) && !MFA.ls.get('mfa.tour.off')) setTimeout(() => { if (MFA.current === lab) MFA.tour(lab.id); }, 600);
+    if (s.inqObj && !MFA.ls.get('mfa.tour.' + lab.id) && !MFA.ls.get('mfa.tour.off')) setTimeout(() => { if (MFA.current === lab && MFA.guide) MFA.guide(lab.id); }, 600);
   };
   MFA.enhanceLinks = function (id) {
     $$(`input[name="chk-${id}"]`).forEach(r => r.onchange = () => {

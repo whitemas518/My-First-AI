@@ -121,18 +121,18 @@
       let now = null;
       MFA.$$('.st', el).forEach(d => { const k = d.dataset.step; d.classList.toggle('done', !!this.done[k]); const isNow = !this.done[k] && !nowSet; if (isNow) { nowSet = true; now = k; } d.classList.toggle('now', isNow); d.onclick = () => this.go(k); });
       const TIPS = {
-        ask: ['閱讀左邊的「探究問題」，也可以用下拉選單換一個問題。', 'Read the inquiry question on the left; you can switch questions in the drop-down.'],
-        predict: ['在「探究問題」卡片裡，先選一個你猜的結果。', 'In the inquiry card, pick what you think will happen.'],
-        control: ['在「控制變因」卡片裡，只調整問題提到的那一個設定。', 'In the Settings card, change only the setting the question mentions.'],
-        train: ['按橘色的「▶ 訓練」按鈕，讓模型真的學一次。', 'Press the orange ▶ Train button to really train the model.'],
-        compare: ['把同一個設定改成不同的值，再訓練一次。兩次結果會列在「比較：歷次紀錄」。', 'Change the same setting to another value and train again. Both runs appear in “Compare: run history”.'],
-        explain: ['回到「探究問題」卡片，看你的預測對不對，並展開「為什麼？」。', 'Go back to the inquiry card to see if your prediction was right, and open “Why?”.']
+        ask: ['讀下面的問題。一次只做一題，做完按「下一題」。', 'Read the question below. One question at a time; press “Next question” when done.'],
+        predict: ['在下面先選一個你猜的結果。', 'Below, pick what you think will happen.'],
+        control: ['在「操作」區只調整問題提到的那一個設定。', 'In Controls, change only the setting the question mentions.'],
+        train: ['在「操作」區按「▶ 訓練」，看「圖表」怎麼變。', 'Press ▶ Train in Controls and watch the Chart.'],
+        compare: ['把同一個設定改成不同的值，再訓練一次。兩次結果會記在「數據」區的「歷次紀錄」。', 'Change the same setting to another value and train again. Both runs appear in the run-history tab under Numbers.'],
+        explain: ['看下面的結果和「為什麼？」，再按「下一題」。', 'Read the result and “Why?” below, then press “Next question”.']
       };
       const tip = MFA.$(`[data-flowtip="${this.labId}"]`);
       if (tip) {
         tip.innerHTML = now
-          ? `<b>${tr('下一步', 'Next')}：${tr(MFA.STEPS.find(x => x[0] === now)[1], MFA.STEPS.find(x => x[0] === now)[2])}</b>　${MFA.L(TIPS[now])} <button type="button" class="btn sm dark">${tr('帶我去', 'Take me there')}</button><span class="small">　${tr('（上面六格是探究進度，可以直接點）', '(the six boxes above show your progress; tap any of them)')}</span>`
-          : `<b>${tr('這個問題完成了！', 'Inquiry complete!')}</b> ${tr('在「探究問題」的下拉選單換一題，或到下一個實驗室。', 'Pick another question from the drop-down, or move on to the next lab.')}`;
+          ? `<b>${tr('下一步', 'Next')}：${tr(MFA.STEPS.find(x => x[0] === now)[1], MFA.STEPS.find(x => x[0] === now)[2])}</b>　${MFA.L(TIPS[now])} <button type="button" class="btn sm dark">${tr('帶我去', 'Take me there')}</button>`
+          : `<b>${tr('這個問題完成了！', 'Inquiry complete!')}</b> ${tr('按下面的「下一題」繼續。', 'Press “Next question” below to continue.')}`;
         const b = MFA.$('button', tip); if (b) b.onclick = () => this.go(now);
       }
     }
@@ -334,7 +334,10 @@
     play: '<path d="M7 5l12 7-12 7V5z"/>',
     share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>'
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',
+    chart: '<path d="M4 20V4M4 20h16"/><path d="M7 15l4-5 3 3 5-6"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'
   };
   MFA.icon = (n, size = 18) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
